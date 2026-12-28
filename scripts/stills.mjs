@@ -1,0 +1,169 @@
+// Photographs the site's liquid metal for phones, from the same scene the desktop runs live. Needs a graphics card.
+//   node scripts/stills.mjs            every shape, in both lights, into src/components/metal/stills
+//   node scripts/stills.mjs mark web   only these
+// Run it again after changing src/components/metal/scene.ts or shapes.ts.
+import { chromium } from "@playwright/test";
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { extname, join } from "node:path";
+import sharp from "sharp";
+import ts from "typescript";
+
+const root = new URL("..", import.meta.url).pathname, out = join(root, "src/components/metal/stills");
+mkdirSync(out, { recursive: true });
+/** The page asks for our own TypeScript, and gets it as plain modules. */
+const server = createServer((req, res) => {
+  const path = new URL(req.url, "http://x").pathname;
+  if (path === "/") return res.setHeader("content-type", "text/html").end(`<!doctype html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","@/":"/src/"}}</script><body style="margin:0"></body>`);
+  const file = [path, `${path}.ts`, `${path}.tsx`].map((p) => join(root, p)).find((p) => /\/(src|node_modules\/three)\//.test(p) && existsSync(p) && statSync(p).isFile());
+  if (!file) return res.writeHead(404).end();
+  const text = readFileSync(file, "utf8");
+  res.setHeader("content-type", "text/javascript");
+  res.end(extname(file).startsWith(".ts") ? ts.transpileModule(text, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, verbatimModuleSyntax: false } }).outputText : text);
+}).listen(0, "127.0.0.1");
+await new Promise((r) => server.once("listening", r));
+
+const b = await chromium.launch({ channel: "chromium", args: ["--use-angle=gl-egl", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const page = await b.newPage({ viewport: { width: 390, height: 780 } });
+page.on("pageerror", (e) => console.error(e.message)); page.on("console", (m) => m.type() === "error" && console.error(m.text()));
+await page.goto(`http://127.0.0.1:${server.address().port}/`);
+await page.evaluate(async () => {
+  const THREE = await import("three");
+  const { buildMetal } = await import("/src/components/metal/scene.ts");
+  const { shapes, sizeOf } = await import("/src/components/metal/shapes.ts");
+  const W = 390, H = 780, DPR = 4;
+  document.documentElement.dataset.loaded = "1";
+  const hero = document.createElement("div"), box = document.createElement("div");
+  hero.dataset.metalHero = ""; hero.style.cssText = `position:absolute;top:0;left:0;width:10px;height:${H * 3}px`;
+  document.body.append(hero, box);
+  const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  gl.setPixelRatio(DPR); gl.setSize(W, H); gl.setClearColor(0, 0);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(27, W / H, 0.05, 120);
+  const state = { scene, camera, gl, size: { width: W, height: H }, pointer: new THREE.Vector2() };
+  const white = new THREE.MeshBasicMaterial({ color: "#fff" });
+  const flat = document.createElement("canvas"), ctx = flat.getContext("2d", { willReadFrequently: true });
+  window.names = Object.keys(shapes);
+  let api;
+  /** `turn`: 0 the tangle, 1 the mark. Returns a PNG as large as `room` times the shape's own box, with real transparency. */
+  window.shoot = async (name, dark, room, turn, wide) => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    const nat = sizeOf(name), w = wide, h = (w * nat.h) / nat.w;
+    box.dataset.metal = turn === null ? name : "hero";
+    box.style.cssText = `position:absolute;left:${(W - w) / 2}px;top:${(H - h) / 2}px;width:${w}px;height:${h}px`;
+    const paint = () => gl.render(scene, camera);
+    api ??= buildMetal(state, { reduced: false, small: false });
+    if (!window.awake) { await new Promise((r) => setTimeout(r, 900)); window.awake = true; }
+    // Wind the hero to the asked angle: the scene reads it from where the hero stands.
+    const eased = (v) => { let a = 0, z = 1; for (let i = 0; i < 40; i++) { const m = (a + z) / 2; if (m * m * (3 - 2 * m) < v) a = m; else z = m; } return a; };
+    if (turn !== null) hero.style.top = `${-(0.02 + eased(turn) * 0.6) * H * 2}px`;
+    await new Promise((r) => setTimeout(r, 320));
+    for (let i = 0; i < 260; i++) api.update(i < 200 ? i * 0.05 : 7.854, 0.05, state);
+    const cw = Math.round(w * room[0] * DPR), ch = Math.round(h * room[1] * DPR), x = Math.round((W * DPR - cw) / 2), y = Math.round((H * DPR - ch) / 2);
+    flat.width = cw; flat.height = ch;
+    const read = () => { paint(); ctx.clearRect(0, 0, cw, ch); ctx.drawImage(gl.domElement, x, y, cw, ch, 0, 0, cw, ch); return ctx.getImageData(0, 0, cw, ch); };
+    const metal = [], paper = [];
+    scene.traverse((o) => { if (o.isMesh) (o.receiveShadow ? paper : metal).push(o); });
+    const full = read();
+    // The outline alone.
+    const env = scene.environment, tone = gl.toneMapping, was = metal.map((m) => m.material);
+    paper.forEach((m) => { m.visible = false; }); metal.forEach((m) => { m.material = white; }); gl.toneMapping = THREE.NoToneMapping;
+    const mask = read();
+    metal.forEach((m, i) => { m.material = was[i]; }); paper.forEach((m) => { m.visible = true; }); gl.toneMapping = tone;
+    // The floor with the metal's shadow on it, and without.
+    const kinds = [...new Set(was)];
+    kinds.forEach((m) => { m.colorWrite = false; m.depthWrite = false; m.wasT = m.transmission; if (m.transmission) m.transmission = 0; });
+    const shaded = read();
+    metal.forEach((m) => { m.castShadow = false; });
+    const bare = read();
+    metal.forEach((m) => { m.castShadow = true; }); kinds.forEach((m) => { m.colorWrite = true; m.depthWrite = true; if (m.wasT !== undefined) m.transmission = m.wasT; });
+    scene.environment = env;
+    const o = ctx.createImageData(cw, ch), F = full.data, M = mask.data, S = shaded.data, B = bare.data, D = o.data;
+    for (let i = 0; i < D.length; i += 4) {
+      const m = M[i + 3] / 255;
+      const px = (i / 4) % cw, py = Math.floor(i / 4 / cw);
+      const fade = Math.min(1, px / (cw * 0.12), (cw - px) / (cw * 0.12), (ch - py) / (ch * 0.12));
+      const lit = B[i] + B[i + 1] + B[i + 2], s = (lit ? Math.max(0, 1 - (S[i] + S[i + 1] + S[i + 2]) / lit) : 0) * Math.max(0, fade);
+      const a = m + (1 - m) * s;
+      D[i + 3] = Math.round(a * 255);
+      // Where the edge is half metal and half floor, take the floor back out.
+      if (a > 0) for (let c = 0; c < 3; c++) D[i + c] = m > 0 ? Math.min(255, Math.max(0, ((F[i + c] - S[i + c] * (1 - m)) / m) * (m / a))) : 0;
+    }
+    ctx.putImageData(o, 0, 0);
+    return flat.toDataURL("image/png");
+  };
+  window.floor = async (dark) => { await window.shoot("mark", dark, [1, 1], null, 200); scene.traverse((o) => { if (o.isMesh && !o.receiveShadow) o.visible = false; }); gl.render(scene, camera); const u = gl.domElement.toDataURL("image/png"); scene.traverse((o) => { if (o.isMesh) o.visible = true; }); return u; };
+});
+const bytes = (url) => Buffer.from(url.split(",")[1], "base64");
+const only = process.argv.slice(2);
+if (process.env.FLOOR) for (const dark of [0, 1]) await sharp(bytes(await page.evaluate((d) => window.floor(d), dark))).resize(390).png().toFile(join(process.env.FLOOR, `floor-${dark ? "dark" : "light"}.png`));
+/** How much wider and taller than the shape's own box the picture is, so nothing is cut off. */
+const ROOM = [1.12, 1.04];
+let total = 0;
+for (const name of (await page.evaluate(() => window.names)).filter((n) => !only.length || only.includes(n))) for (const dark of [0, 1]) {
+  const png = bytes(await page.evaluate(([n, d, r]) => window.shoot(n, d, r, null, 280), [name, dark, ROOM]));
+  const file = await sharp(png).resize({ width: 720 }).webp({ quality: 78, alphaQuality: 80, effort: 6 }).toBuffer();
+  writeFileSync(join(out, `${name}-${dark ? "dark" : "light"}.webp`), file); total += file.length;
+}
+console.log(`stills ${Math.round(total / 1024)} kB`);
+// The hero: the tangle turning until it is the mark. One file holding a picture per frame: how many, how long each is, then the pictures.
+// HeroFilm.tsx reads it and its CSS knows that a frame is 1.08 by 1.4 times the slot.
+const STEPS = 26, FRAME = 560;
+if (!only.length || only.includes("hero")) for (const dark of [0, 1]) {
+  const tone = dark ? "dark" : "light", frames = [];
+  for (let i = 0; i < STEPS; i++) {
+    const png = sharp(bytes(await page.evaluate(([d, t]) => window.shoot("mark", d, [1.08, 1.4], t, 290), [dark, i / (STEPS - 1)])));
+    // The two you stop and look at are sharper than the ones that fly by.
+    const rest = i === 0 || i === STEPS - 1;
+    frames.push(await png.resize({ width: rest ? 760 : FRAME }).webp({ quality: rest ? 72 : 56, alphaQuality: 60, effort: 6 }).toBuffer());
+  }
+  const head = Buffer.alloc(4 + STEPS * 4);
+  head.writeUInt32LE(STEPS, 0); frames.forEach((f, i) => head.writeUInt32LE(f.length, 4 + i * 4));
+  const film = Buffer.concat([head, ...frames]);
+  writeFileSync(join(out, `hero-${tone}.film`), film); writeFileSync(join(out, `hero-first-${tone}.webp`), frames[0]);
+  console.log(`hero ${tone}: ${STEPS} frames, ${Math.round(film.length / 1024)} kB`);
+}
+// One rule per shape and light. A browser only fetches the ones a page uses, and a computer none.
+const all = readdirSync(out).filter((f) => f.endsWith("-dark.webp") && !/^(hero|small)/.test(f)).map((f) => f.slice(0, -10));
+writeFileSync(join(root, "src/components/metal/stills.css"), `/* Written by scripts/stills.mjs. The metal on phones: pictures that belong to the page, so they scroll with it. */
+html[data-lite] [data-metal] { background: center / contain no-repeat; }
+${all.map((n) => `html[data-lite] [data-metal="${n}"] { background-image: url("./stills/${n}-light.webp"); }\nhtml[data-lite][data-theme="dark"] [data-metal="${n}"] { background-image: url("./stills/${n}-dark.webp"); }`).join("\n")}
+`);
+writeFileSync(join(root, "src/components/metal/dark-stills.ts"), `// Written by scripts/stills.mjs.
+import type { ShapeName } from "./shapes";
+${all.map((n) => `import ${n.replace(/-(.)/g, (_, c) => c.toUpperCase())} from "./stills/${n}-dark.webp";`).join("\n")}
+
+export const darkStills: Record<ShapeName, { src: string }> = {
+${all.map((n) => `  "${n}": ${n.replace(/-(.)/g, (_, c) => c.toUpperCase())},`).join("\n")}
+};
+`);
+// Beside the domain names a phone shows them small, so there they are small.
+const pages = ["mark", "orbit", "ticket", "people", "envelope", "frames", "steps", "lost"], small = all.filter((n) => !pages.includes(n));
+for (const n of small) for (const tone of ["dark", "light"]) await sharp(join(out, `${n}-${tone}.webp`)).resize({ width: 380 }).webp({ quality: 76, effort: 6 }).toFile(join(out, `small-${n}-${tone}.webp`));
+const id = (n, tone) => `${n.replace(/-(.)/g, (_, c) => c.toUpperCase())}${tone}`;
+writeFileSync(join(root, "src/components/metal/small.ts"), `// Written by scripts/stills.mjs. Each domain's shape, small, in both lights.
+import type { DomainSlug } from "@/lib/content";
+${small.flatMap((n) => ["dark", "light"].map((t) => `import ${id(n, t === "dark" ? "Dark" : "Light")} from "./stills/small-${n}-${t}.webp";`)).join("\n")}
+
+export const smallStills: Record<DomainSlug, { dark: typeof webDark; light: typeof webDark }> = {
+${small.map((n) => `  "${n}": { dark: ${id(n, "Dark")}, light: ${id(n, "Light")} },`).join("\n")}
+};
+`);
+// The history figure, one picture a year. Its shapes and its filter come from the site itself: BASE, or localhost:3000.
+if (!only.length || only.includes("story")) {
+  const live = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  await live.goto(process.env.BASE ?? "http://localhost:3000/");
+  const svg = await live.evaluate(() => { const s = document.querySelector("#story-metal").closest("svg"); s.removeAttribute("style"); return s.outerHTML; });
+  await page.setViewportSize({ width: 600, height: 650 });
+  await page.evaluate((html) => { document.body.innerHTML = `<div style="width:600px;height:650px">${html}</div>`; const s = document.querySelector("svg"); s.style.cssText = "display:block;width:600px;height:600px;overflow:visible"; }, svg);
+  const shot = await b.newPage({ viewport: { width: 600, height: 650 }, deviceScaleFactor: 1.35 });
+  await shot.goto(page.url()); await shot.evaluate((html) => { document.body.innerHTML = html; document.body.style.background = "transparent"; }, await page.evaluate(() => document.body.innerHTML));
+  const years = await page.evaluate(async () => Object.entries((await import("/src/components/home/story-figures.ts")).figures));
+  for (const [year, drops] of years) {
+    await shot.evaluate((d) => [...document.querySelectorAll("circle")].reverse().forEach((c, i) => ["cx", "cy", "r"].forEach((k, n) => c.setAttribute(k, d[i][n]))), drops);
+    await shot.waitForTimeout(200);
+    const file = await sharp(await shot.screenshot({ omitBackground: true })).webp({ quality: 74, alphaQuality: 80, effort: 6 }).toBuffer();
+    writeFileSync(join(out, `story-${year.toLowerCase()}.webp`), file);
+    console.log(`story ${year} ${Math.round(file.length / 1024)} kB`);
+  }
+}
+await b.close(); server.close();

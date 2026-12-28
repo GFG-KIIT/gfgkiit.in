@@ -23,7 +23,7 @@ await Promise.all(
     page.on("pageerror", (e) => errors.push(`PAGE ${e.message.slice(0, 400)}`));
     await page.goto(base + route, { waitUntil: "load" });
     await page.addStyleTag({ content: "nextjs-portal{display:none}" });
-    await page.waitForSelector("[data-stage=ready]", { timeout: 20000 }).catch(() => errors.push("stage never became ready"));
+    await page.waitForSelector("[data-stage=ready], html[data-lite]", { timeout: 20000, state: "attached" }).catch(() => errors.push("stage never became ready"));
     await page.waitForTimeout(2200);
     for (const s of stops.split(",")) {
       // a fraction of the page, or "selector@screens" for a spot measured from an element's top

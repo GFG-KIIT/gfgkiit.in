@@ -1,75 +1,38 @@
 "use client";
 
-import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useRef, useState } from "react";
+import { isLite, onDesktop } from "@/lib/lite";
 import { clamp, lerp } from "@/lib/motion-store";
+import { watchPassed } from "@/lib/passed";
+import { COUNT, figures } from "./story-figures";
 import styles from "./story.module.css";
+import y2020 from "@/components/metal/stills/story-2020.webp";
+import y2021 from "@/components/metal/stills/story-2021.webp";
+import y2022 from "@/components/metal/stills/story-2022.webp";
+import y2023 from "@/components/metal/stills/story-2023.webp";
+import y2024 from "@/components/metal/stills/story-2024.webp";
+import now from "@/components/metal/stills/story-now.webp";
 
-/** x, y, radius in a 600 by 600 box. */
-type Drop = [number, number, number];
-const COUNT = 88;
-const CROWD = 58;
-const drops = (at: (i: number) => Drop) => Array.from({ length: COUNT }, (_, i) => at(i).map((v) => Math.round(v * 10) / 10) as Drop);
-const TAU = Math.PI * 2;
+/** What a phone shows: the same figures, photographed by scripts/stills.mjs. The live one runs eight filters over half the screen. */
+const photos: Record<string, typeof now> = { "2020": y2020, "2021": y2021, "2022": y2022, "2023": y2023, "2024": y2024 };
 
-/** Golden angle: any number of drops, evenly spread over a disc. */
-const spread = (k: number, count: number, reach: number): [number, number] => {
-  const d = reach * Math.sqrt((k + 0.5) / count);
-  return [300 + Math.cos(k * 2.39996) * d, 300 + Math.sin(k * 2.39996) * d];
-};
-/** Points along a hook and a stem: a question mark. */
-const question = (u: number): [number, number] => {
-  if (u > 0.78) return [300, 330 + ((u - 0.78) / 0.22) * 74];
-  const a = Math.PI * (1.04 + (u / 0.78) * 1.44);
-  return [300 + Math.cos(a) * 122, 208 + Math.sin(a) * 122];
-};
-/** Round the edge of a speech bubble, then down into its tail. */
-const bubble = (u: number): [number, number] => {
-  const a = u * TAU;
-  const box = (Math.abs(Math.cos(a)) ** 3.4 + Math.abs(Math.sin(a)) ** 3.4) ** (-1 / 3.4);
-  return [300 + Math.cos(a) * box * 226, 262 + Math.sin(a) * box * 164];
-};
-
-/** What the same drops did each year. Drop 0 is the green one. A year without a figure rests as one pool. */
-const figures: Record<string, Drop[]> = {
-  // the first twenty
-  "2020": drops((i) => [...spread(i % 20, 20, 218), i < 20 ? 27 + ((i * 7) % 5) * 2.4 : 8]),
-  // a crowd, each on their own spot
-  "2021": drops((i) => [...spread(((i % CROWD) * 5 + 13) % CROWD, CROWD, 262), 18 + ((((i % CROWD) * 5 + 13) * 7) % 5) * 1.5]),
-  // ask me anything
-  "2022": drops((i) => (i === 0 ? [300, 494, 36] : [...question((i - 1) / (COUNT - 2)), 27])),
-  // a chatbot, thinking: the green one is the first of its three dots
-  "2023": drops((i) => {
-    if (i < 3) return [204 + i * 96, 262, 30];
-    const tail = i - (COUNT - 6);
-    if (tail >= 0) return [186 - tail * 9, 440 + tail * 13, 25 - tail * 2.6];
-    return [...bubble((i - 3) / (COUNT - 9)), 22];
-  }),
-  // three links of a chain
-  "2024": drops((i) => {
-    if (i === 0) return [300, 300, 26];
-    const [link, k] = [(i - 1) % 3, Math.floor((i - 1) / 3)];
-    const a = (k / 29) * TAU;
-    return [126 + link * 174 + Math.cos(a) * 95, 416 - link * 116 + Math.sin(a) * 95, 19];
-  }),
-  // one thing everybody uses
-  Now: drops((i) => {
-    if (i === 0) return [448, 210, 48];
-    if (i === 1) return [300, 306, 178];
-    const a = (i / (COUNT - 2)) * TAU;
-    return [300 + Math.cos(a) * (142 + Math.sin(a * 3) * 16), 306 + Math.sin(a) * (120 + Math.cos(a * 2) * 14), 68];
-  }),
-};
 const figure = (year: string) => figures[year] ?? figures.Now;
-const pour = gsap.parseEase("power3.inOut");
+/** power3.inOut */
+const pour = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
 export function StoryFigure({ years }: { years: string[] }) {
   const ref = useRef<SVGSVGElement>(null);
+  const [at, setAt] = useState(0);
+  const key = years.join();
 
-  useGSAP(() => {
-    gsap.registerPlugin(ScrollTrigger);
+  useEffect(() => {
+    if (!isLite()) return;
+    const items = [...ref.current!.closest("[data-history]")!.querySelectorAll("li")];
+    return watchPassed(items, 0.8, (n) => setAt(Math.max(0, n - 1)));
+  }, [key]);
+
+  useEffect(() => onDesktop(({ gsap, ScrollTrigger }) => {
+    const years = key.split(",");
     const circles = [...ref.current!.querySelectorAll("circle")].reverse();
     const items = [...ref.current!.closest("[data-history]")!.querySelectorAll("li")];
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -85,21 +48,28 @@ export function StoryFigure({ years }: { years: string[] }) {
         c.setAttribute("r", lerp(a[i][2], b[i][2], e).toFixed(1));
       });
     };
-    let steps: ScrollTrigger[] = [];
+    let steps: { progress: number }[] = [];
     const follow = () => {
       const p = steps.reduce((sum, s) => sum + s.progress, 0);
       if (reduced) { now.p = Math.round(p); draw(); }
       else gsap.to(now, { p, duration: 0.45, ease: "power2.out", overwrite: true, onUpdate: draw });
     };
-    // On a phone the figure sits above the words, so it has to finish before they reach its lower edge.
+    // In a narrow window the figure sits above the words, so it has to finish before they reach its lower edge.
     const at = (wide: number, tall: number) => () => `top ${window.innerWidth > 860 ? wide : tall}%`;
     steps = items.slice(1).map((li) =>
       ScrollTrigger.create({ trigger: li, start: at(88, 98), end: at(48, 66), onUpdate: follow, onRefresh: follow }));
     draw();
     follow();
-  }, { scope: ref });
+  }), [key]);
 
   return (
+    <>
+    <div className={styles.photos} aria-hidden="true">
+      {years.map((year, i) => (
+        // eslint-disable-next-line @next/next/no-img-element -- already the right size, and never fetched on a computer
+        <img key={year} src={(photos[year] ?? now).src} width={810} height={878} alt="" loading="lazy" decoding="async" data-on={i === at || undefined} />
+      ))}
+    </div>
     <svg ref={ref} className={styles.figure} viewBox="0 0 600 600" aria-hidden="true">
       <defs>
         {/* Reads the drops as a height map, finds the slope, and looks the slope up in a strip of studio reflections. */}
@@ -140,5 +110,6 @@ export function StoryFigure({ years }: { years: string[] }) {
         {figure(years[years.length - 1]).map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill={i ? "#000" : "#f00"} />).reverse()}
       </g>
     </svg>
+    </>
   );
 }

@@ -1,0 +1,16 @@
+/* The studio floor for phones, in the colours the live scene comes out at. It never moves and is painted once. */
+.floor {
+  display: none;
+}
+:global(html[data-lite]) .floor {
+  display: block;
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #d4dddb, #e6eeec 18%, #f0f6f5 34%, #f5f9f9 60%);
+}
+:global(html[data-lite][data-theme="dark"]) .floor {
+  background: linear-gradient(180deg, #010603, #020e08 22%, #0a1812 50%, #111d18 74%, #18241e 90%);
+}

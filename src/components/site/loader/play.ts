@@ -146,7 +146,8 @@ export function paint(canvas: HTMLCanvasElement | OffscreenCanvas, box: Box, ver
 export function play(draw: typeof paint, vert: string, frag: string) {
   const html = document.documentElement;
   const root = document.currentScript?.previousElementSibling as HTMLElement | null;
-  if (!root) return;
+  // A phone shows the page itself straight away.
+  if (!root || html.dataset.lite !== undefined) return;
   try {
     if (sessionStorage.getItem("gfg:loaded")) return;
     sessionStorage.setItem("gfg:loaded", "1");

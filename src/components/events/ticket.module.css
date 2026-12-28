@@ -199,7 +199,8 @@
 /* The tear happens as the ticket comes up the page, wherever the browser can tie it to the scroll. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .torn .stub {
+    /* Not on phones: under a shadow like this one, every step of the tear repaints the whole ticket. There it is simply torn. */
+    :global(html:not([data-lite])) .torn .stub {
       animation: come-away linear both;
       animation-timeline: view();
       animation-range: entry 90% cover 44%;
@@ -307,4 +308,9 @@
   .torn .stub::before { border-radius: 0 0 28px 28px; }
   .torn .body::after { clip-path: inset(2.5px 2.5px 0 2.5px round 25px 25px 0 0); }
   .torn .stub::after { clip-path: inset(0 2.5px 2.5px 2.5px round 0 0 25px 25px); }
+}
+
+/* Phones: a shadow cut to the ticket's holes is worked out pixel by pixel, for every ticket that comes into view. The chrome rim is edge enough. */
+:global(html[data-lite]) :is(.ticket, .torn) {
+  filter: none;
 }

@@ -32,6 +32,10 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Stand-ins for the two fonts, as wide as the real ones come out on our own pages (measured: 1.04 and 1.26 times Arial). Android has Roboto instead. */
+@font-face { font-family: "Text stand-in"; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Helvetica"), local("Liberation Sans"); size-adjust: 104%; }
+@font-face { font-family: "Display stand-in"; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Helvetica"), local("Liberation Sans"); size-adjust: 126%; }
+
 /* Liquid metal. The reasons are in DESIGN.md. [data-light] is paper that stays paper in the dark: prints, tickets, certificates, QR codes. */
 :root,
 [data-light] {

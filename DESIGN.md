@@ -58,6 +58,15 @@ It became the default on 28 December 2026: the site opens dark, and light is the
 
 One WebGL canvas, mounted in `src/app/(site)/layout.tsx`, fixed behind every page. Put a `<MetalSlot shape="…" />` where a page wants the metal. Pages never create another canvas. Sections on `on-paper` or `on-ink` cover it; `studio` sections let it show. Every page works with it off.
 
+### Phones and tablets
+
+They get the same site with **nothing running while they scroll**. A script in `<head>` marks them `html[data-lite]` before the first paint (`src/lib/lite.ts`): a coarse pointer, or a window up to 800px wide.
+
+- The metal is a set of photographs of the live scene, made by `scripts/stills.mjs`. They are part of the page, so they can't trail behind it. Run that script again after changing `scene.ts`, `shapes.ts` or the history figure.
+- No three.js, GSAP or Lenis is downloaded. Scroll effects go through `onDesktop()`. What still has to react to scrolling on a phone uses `watchPassed()` and changes once per stop, not once per pixel.
+- Only `transform` and `opacity` move. No filter, blend or blur over anything large, and no animated heights: they made the page jump.
+- Prove it with `scripts/phone.mjs`. It should lose no visible frames and move nothing, like the bare page it calls `plain`.
+
 ## Motion
 
 Heavy liquid: slow to leave, quick through the middle, soft to land.

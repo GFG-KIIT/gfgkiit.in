@@ -9,7 +9,7 @@
   gap: 24px;
 }
 .head h2 {
-  max-width: 15ch;
+  max-width: 13em;
 }
 /* Each pool is about two thirds of the one before. The gaps are where the necks go. */
 .spill {

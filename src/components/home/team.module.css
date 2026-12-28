@@ -403,3 +403,30 @@
 @media (prefers-reduced-motion: reduce) {
   .string i { transition: none; }
 }
+
+/* ---------- Phones ---------- */
+/* The passes hang flat and still. A pass in 3D is a dozen layers, and six of them are more than a phone should carry while it scrolls. */
+:global(html[data-lite]) :is(.swing, .pass) {
+  perspective: none;
+  transform: none;
+  transform-style: flat;
+}
+:global(html[data-lite]) :is(.edge, .shadow, .sheen) {
+  display: none;
+}
+:global(html[data-lite]) .rim {
+  box-shadow: 0 22px 30px -18px rgb(12 19 16 / 0.6);
+}
+:global(html[data-lite]) .clasp {
+  transform: none;
+}
+/* Melting the beads together costs a blur the height of the list. Here a thin rod joins them. */
+:global(html[data-lite]) .metal {
+  filter: none;
+}
+:global(html[data-lite]) .string::before {
+  content: "";
+  position: absolute;
+  inset: 42px calc(50% - 5px);
+  background: linear-gradient(90deg, #59635e, #f4f8f6 35%, #8a958f 60%, #2c3530);
+}

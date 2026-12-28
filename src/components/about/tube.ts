@@ -23,7 +23,7 @@ const build = () => Float32Array.from({ length: N * N }, (_, i) => studio(((i % 
 export type Bead = { at: number; across: number; r: number };
 
 /** `length` and `width` are in device pixels. When `down` is true the stream runs down the page instead of across it. */
-export function paintTube(ctx: CanvasRenderingContext2D, beads: Bead[], thread: number, light: number, down: boolean) {
+export function* tube(ctx: CanvasRenderingContext2D, beads: Bead[], thread: number, light: number, down: boolean) {
   room ??= build();
   const { width: W, height: H } = ctx.canvas;
   const length = down ? H : W;
@@ -42,6 +42,7 @@ export function paintTube(ctx: CanvasRenderingContext2D, beads: Bead[], thread: 
     c[p] = a.across + (b.across - a.across) * step(a.at, Math.max(b.at, a.at + 1), p);
   }
   for (let p = 0; p < length; p++) {
+    if (p % 24 === 23) yield;
     const R = r[p];
     const dr = r[p + 1] - R;
     const dc = c[p + 1] - c[p];
@@ -65,4 +66,20 @@ export function paintTube(ctx: CanvasRenderingContext2D, beads: Bead[], thread: 
     }
   }
   ctx.putImageData(image, 0, 0);
+}
+
+/** The whole tube, now. */
+export function paintTube(...all: Parameters<typeof tube>) {
+  const work = tube(...all);
+  while (!work.next().done);
+}
+/** The same in small pieces between other work, so a phone never freezes over it. Returns a way to call it off. */
+export function paintTubeSoon(...all: Parameters<typeof tube>) {
+  const work = tube(...all);
+  let timer = window.setTimeout(function some() {
+    const until = performance.now() + 6;
+    while (performance.now() < until) if (work.next().done) return;
+    timer = window.setTimeout(some, 4);
+  }, 0);
+  return () => window.clearTimeout(timer);
 }

@@ -1,25 +1,24 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useRef, useState } from "react";
+import type { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MetalSlot } from "@/components/metal/MetalSlot";
 import type { Domain } from "@/lib/content";
+import { onDesktop } from "@/lib/lite";
 import styles from "./domains.module.css";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-/** A wheel of names. The metal takes the shape of whichever one is in the middle. */
-export function DomainPicker({ domains }: { domains: Domain[] }) {
+/** On a computer, a wheel of names: the metal takes the shape of whichever one is in the middle. On a phone, a list you scroll, each name beside its own shape (`pictures`). */
+export function DomainPicker({ domains, pictures }: { domains: Domain[]; pictures: ReactNode[] }) {
   const root = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const trigger = useRef<ScrollTrigger | null>(null);
   const [at, setAt] = useState(0);
+  const [live, setLive] = useState(false);
   const last = domains.length - 1;
 
-  useGSAP(
-    () => {
+  useEffect(() => {
+    const section = root.current!;
+    const undo = onDesktop(({ gsap, ScrollTrigger }) => {
       const items = [...list.current!.children] as HTMLElement[];
       const move = gsap.quickTo(list.current, "y", { duration: 0.6, ease: "power3.out" });
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,11 +38,13 @@ export function DomainPicker({ domains }: { domains: Domain[] }) {
         },
         onRefresh: (self) => place(Math.min(last, Math.floor(self.progress * (last + 0.999)))),
       });
-      root.current!.dataset.live = "";
+      section.dataset.live = "";
+      setLive(true);
       place(0);
-    },
-    { scope: root },
-  );
+      return () => { trigger.current = null; delete section.dataset.live; };
+    });
+    return undo;
+  }, [last]);
 
   const choose = (i: number) => {
     const t = trigger.current;
@@ -65,10 +66,11 @@ export function DomainPicker({ domains }: { domains: Domain[] }) {
             {domains.map((d, i) => (
               <li key={d.slug} data-on={i === at || undefined} style={{ "--away": Math.min(4, Math.abs(i - at)) } as React.CSSProperties}>
                 <h3>
-                  <button type="button" onClick={() => choose(i)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && choose(i)} aria-current={i === at || undefined}>
+                  {live ? <button type="button" onClick={() => choose(i)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && choose(i)} aria-current={i === at || undefined}>
                     {d.name}
-                  </button>
+                  </button> : d.name}
                 </h3>
+                {pictures[i]}
                 <div className={styles.more}>
                   <div>
                     <p>{d.line}</p>

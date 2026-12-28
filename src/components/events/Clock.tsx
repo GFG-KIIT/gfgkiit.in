@@ -1,12 +1,9 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef } from "react";
+import { isLite, onDesktop } from "@/lib/lite";
+import { watchPassed } from "@/lib/passed";
 import s from "./clock.module.css";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const R = 236;
 const at = (hour: number, r: number) => {
@@ -21,13 +18,17 @@ const TAIL = 3.4;
 
 /**
  * A clock where one turn is a year. The long hand goes round the months, the short drop moves on one hour per year, as it would on a real clock.
+ * Each part that turns is its own picture, so turning it repaints nothing. On a phone the hands swing from stop to stop instead of following every pixel.
  * `months` are the stops, counted from January of `year`. Scrolling the list with id `list` runs the time.
  */
 export function Clock({ months, year, list }: { months: number[]; year: number; list: string }) {
   const root = useRef<HTMLDivElement>(null);
   const hourAt = (m: number) => (year % 12) * 30 + m * 2.5;
+  const key = months.join();
 
-  useGSAP(() => {
+  useEffect(() => {
+    const months = key.split(",").map(Number);
+    const hourAt = (m: number) => (year % 12) * 30 + m * 2.5;
     const rows = [...document.querySelectorAll<HTMLElement>(`#${list} > li`)];
     if (rows.length < 2) return;
     const [years, month, pour, label] = ["years", "month", "pour", "label"].map((n) => root.current!.querySelector<SVGElement>(`[data-${n}]`)!);
@@ -49,16 +50,20 @@ export function Clock({ months, year, list }: { months: number[]; year: number; 
       rows.forEach((row, n) => row.toggleAttribute("data-now", n === near));
       stops.forEach((stop, n) => stop.toggleAttribute("data-past", n <= near));
     };
-    ScrollTrigger.create({
-      trigger: rows[0],
-      start: "center 62%",
-      endTrigger: rows[rows.length - 1],
-      end: "center 62%",
-      onUpdate: (self) => show(self.progress),
-      onRefresh: (self) => show(self.progress),
-    });
-    return () => rows.forEach((row) => row.removeAttribute("data-now"));
-  }, { scope: root, dependencies: [months.join(), year, list], revertOnUpdate: true });
+    const stop = isLite()
+      ? watchPassed(rows, 0.74, (n) => show(Math.max(0, n - 1) / (rows.length - 1)))
+      : onDesktop(({ ScrollTrigger }) => {
+          ScrollTrigger.create({
+            trigger: rows[0],
+            start: "center 62%",
+            endTrigger: rows[rows.length - 1],
+            end: "center 62%",
+            onUpdate: (self) => show(self.progress),
+            onRefresh: (self) => show(self.progress),
+          });
+        });
+    return () => { stop?.(); rows.forEach((row) => row.removeAttribute("data-now")); };
+  }, [key, year, list]);
 
   return (
     <div ref={root} className={s.clock} aria-hidden="true">
@@ -84,21 +89,27 @@ export function Clock({ months, year, list }: { months: number[]; year: number; 
         })}
         <text data-label="" x="300" y="218" className={s.year}>{year + Math.floor(months[0] / 12)}</text>
         <circle cx="300" cy="300" r={R} className={s.track} />
+      </svg>
+      <svg viewBox="0 0 600 600" data-pour="" className={s.turns} style={{ transform: `rotate(${(months[0] - TAIL) * 30 - 90}deg)` }}>
         <circle
-          data-pour="" cx="300" cy="300" r={R} className={`${s.pour} ${s.turns}`} stroke="url(#clock-metal)" pathLength={12}
-          strokeDasharray={`${TAIL} 12`} style={{ transform: `rotate(${(months[0] - TAIL) * 30 - 90}deg)` }}
+          cx="300" cy="300" r={R} className={s.pour} stroke="url(#clock-metal)" pathLength={12}
+          strokeDasharray={`${TAIL} 12`}
         />
+      </svg>
+      <svg viewBox="0 0 600 600" className={s.over}>
         {months.map((m, i) => {
           const [cx, cy] = at(m, R);
           return <circle key={i} data-stop="" cx={cx} cy={cy} r="7" className={s.stop} />;
         })}
-        <g data-month="" className={s.hand} style={{ transform: `rotate(${months[0] * 30}deg)` }}>
+      </svg>
+      <svg viewBox="0 0 600 600" data-month="" className={`${s.hand} ${s.turns}`} style={{ transform: `rotate(${months[0] * 30}deg)` }}>
           <path d="M297.5 336 L298 112 Q300 106 302 112 L302.5 336 Q300 342 297.5 336Z" fill="url(#clock-rod)" />
-        </g>
-        {/* The short hand is a drop on its way out from the middle. */}
-        <g data-years="" className={s.hand} style={{ transform: `rotate(${hourAt(months[0])}deg)` }}>
+      </svg>
+      {/* The short hand is a drop on its way out from the middle. */}
+      <svg viewBox="0 0 600 600" data-years="" className={`${s.hand} ${s.turns}`} style={{ transform: `rotate(${hourAt(months[0])}deg)` }}>
           <path d="M294 344 C293 300 294.500 250 293 214 C292 198 283 192 283 177 C283 166 290 159 300 159 C310 159 317 166 317 177 C317 192 308 198 307 214 C305.500 250 307 300 306 344 Q300 354 294 344Z" fill="url(#clock-rod)" />
-        </g>
+      </svg>
+      <svg viewBox="0 0 600 600" className={s.over}>
         <circle cx="300" cy="300" r="15" fill="url(#clock-metal)" />
         <circle cx="300" cy="300" r="5" fill="#1b2420" />
       </svg>

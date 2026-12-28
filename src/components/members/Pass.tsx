@@ -45,11 +45,10 @@ export function Pass({ name, line, note, label }: { name: string; line?: string;
   const glareX = useTransform(x, [-1, 1], ["-32%", "32%"]);
   const glareY = useTransform(y, [-1, 1], ["22%", "-22%"]);
 
-  // The light follows a mouse anywhere near the pass. On touch it follows the scroll instead.
+  // The light follows a mouse anywhere near the pass. On touch it stays put: recasting the metal on every frame of a scroll is what made phones stutter.
   useEffect(() => {
     if (still) return;
     const area = box.current!.closest("section")!;
-    // A scroll can still arrive just after the page is left, when the pass is already gone.
     const aim = (cx: number, cy: number) => {
       const r = box.current?.getBoundingClientRect();
       if (!r) return;
@@ -58,17 +57,8 @@ export function Pass({ name, line, note, label }: { name: string; line?: string;
       y.set(Math.max(-1, Math.min(1, (r.top + r.height / 2 - cy) / reach)));
     };
     const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") aim(e.clientX, e.clientY); };
-    const onScroll = () => {
-      const r = box.current?.getBoundingClientRect();
-      if (r && r.bottom > 0 && r.top < innerHeight) aim(r.left + r.width / 2 + (r.top + r.height / 2 - innerHeight / 2) * 0.7, innerHeight / 2);
-    };
-    const touch = matchMedia("(hover: none)").matches;
     area.addEventListener("pointermove", onMove, { passive: true });
-    if (touch) addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      area.removeEventListener("pointermove", onMove);
-      removeEventListener("scroll", onScroll);
-    };
+    return () => area.removeEventListener("pointermove", onMove);
   }, [still, x, y]);
 
   return (

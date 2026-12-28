@@ -5,7 +5,7 @@ import { EventLists, FilteredEvents } from "@/components/events/EventFilter";
 import { TornTicket, UpcomingTicket } from "@/components/events/Ticket";
 import { rsvpClosed, yearOf } from "@/components/events/time";
 import s from "@/components/events/events.module.css";
-import { MetalSlot } from "@/components/metal/MetalSlot";
+import { MetalFirst } from "@/components/metal/MetalFirst";
 import { site } from "@/lib/content";
 import { getAlbums, getPastEvents, getUpcomingEvents, untilNextIsOver } from "@/lib/content-db";
 
@@ -31,7 +31,7 @@ export default async function EventsPage() {
       <header className={`studio wrap ${s.head}`}>
         <h1 className="t-hero">Pick a ticket</h1>
         <p className="t-lead">What&apos;s coming up is on top, still in one piece. Everything we&apos;ve already held is torn, and the stubs open the photos.</p>
-        <MetalSlot shape="ticket" className={s.headMetal} />
+        <MetalFirst shape="ticket" className={s.headMetal} />
       </header>
       <Suspense fallback={<EventLists {...lists} />}>
         <FilteredEvents {...lists} />

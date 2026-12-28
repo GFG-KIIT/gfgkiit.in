@@ -32,3 +32,7 @@
 [data-pool]:has(:focus-visible) .rim {
   background: var(--fill);
 }
+/* Phones: the same goes for the pools. The rim keeps its light, and the two blurs around it go. */
+:global(html[data-lite]) .puddle {
+  filter: none;
+}

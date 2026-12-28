@@ -114,3 +114,6 @@
     transition: none;
   }
 }
+:global(html[data-lite]) .stops li {
+  transition: none;
+}

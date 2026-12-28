@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { animate } from "motion";
+import type { animate as Animate } from "motion";
+import { isLite } from "@/lib/lite";
 import styles from "./alumni.module.css";
 
 const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
@@ -21,6 +22,8 @@ export function AlumniReel({ head, children }: { head: ReactNode; children: Reac
     const list = el.firstElementChild as HTMLElement;
     const items = [...list.children] as HTMLElement[];
     const turns = items.map((item) => item.querySelector<HTMLElement>("[data-turn]")!);
+    // On a phone they slide without turning: a layer for each medal, turned by script, is more than a swipe should cost.
+    const flat = isLite();
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     let rests: number[] = [];
     let radius = 1;
@@ -29,7 +32,7 @@ export function AlumniReel({ head, children }: { head: ReactNode; children: Reac
     const roll = () => {
       const x = el.scrollLeft;
       turns.forEach((turn, i) => {
-        turn.style.transform = calm.matches ? "" : `rotate(${(rests[i] - x) / radius}rad)`;
+        turn.style.transform = calm.matches || flat ? "" : `rotate(${(rests[i] - x) / radius}rad)`;
       });
       setEnd(x < 4 ? "start" : x > max - 4 ? "end" : null);
     };
@@ -48,7 +51,10 @@ export function AlumniReel({ head, children }: { head: ReactNode; children: Reac
       el.scrollLeft = inside;
       list.style.transform = v === inside ? "" : `translateX(${(inside - v) * 0.2}px)`;
     };
-    let glide: ReturnType<typeof animate> | null = null;
+    // Only a computer drags and throws. A phone's own scrolling does the rest.
+    let animate: typeof Animate | undefined;
+    if (!isLite()) import("motion").then((lib) => { animate = lib.animate; });
+    let glide: ReturnType<typeof Animate> | null = null;
     let goal: number | null = null;
     const halt = () => {
       glide?.stop();
@@ -65,6 +71,11 @@ export function AlumniReel({ head, children }: { head: ReactNode; children: Reac
       if (calm.matches) {
         place(to);
         return settle();
+      }
+      if (!animate) {
+        list.style.transform = "";
+        el.style.scrollSnapType = "";
+        return el.scrollTo({ left: to, behavior: "smooth" });
       }
       el.style.scrollSnapType = "none";
       goal = to;

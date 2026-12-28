@@ -17,7 +17,8 @@ async function open(browser, path, options = {}, first = false) {
   await p.goto(base + path, { waitUntil: "load" });
   return p;
 }
-const ready = (p) => p.waitForSelector("[data-stage=ready]", { timeout: 15000 }).then(() => true, () => false);
+/** The live metal is up, or this is a phone, which has pictures of it. */
+const ready = (p) => p.waitForSelector("[data-stage=ready], html[data-lite]", { timeout: 15000, state: "attached" }).then(() => true, () => false);
 /** Scroll through the page so lazy images and scroll-tied parts all get their turn. */
 const walk = (p) => p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) { scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 90)); } });
 const facts = (p) => p.evaluate(() => ({
@@ -42,6 +43,20 @@ for (const [w, extra] of [[1440, {}], [360, { hasTouch: true, isMobile: true, re
       await p.context().close();
     }
   }]);
+jobs.push(["phones stay light", async () => {
+  for (const r of ["/", "/about", "/events", "/members"]) {
+    const context = await gpu.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const p = await context.newPage(), scripts = [];
+    p.on("response", async (x) => { if (x.url().endsWith(".js")) scripts.push(await x.text().catch(() => "")); });
+    await p.goto(base + r, { waitUntil: "networkidle" });
+    await p.evaluate(() => { window.pulled = 0; const real = window.scrollTo; window.scrollTo = (...a) => { window.pulled += 1; real.apply(window, a); }; });
+    for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, 700); await p.waitForTimeout(80); }
+    const s = await p.evaluate(() => ({ pulled: window.pulled, stage: document.querySelectorAll("[data-stage] canvas").length, bare: [...document.querySelectorAll("[data-metal]:not([data-metal=hero])")].filter((e) => e.getClientRects().length && getComputedStyle(e).backgroundImage === "none").length }));
+    const heavy = [["three.js", "WebGLRenderer"], ["Lenis", "lenis-smooth"], ["GSAP", "GreenSock"]].filter(([, sign]) => scripts.some((t) => t.includes(sign))).map(([name]) => name);
+    say(!heavy.length && !s.pulled && !s.stage && !s.bare, `phone ${r} runs nothing while it scrolls`, `${heavy.join()} ${JSON.stringify(s)}`);
+    await context.close();
+  }
+}]);
 jobs.push(["no canvas", async () => {
   for (const r of routes) {
     const p = await open(noGl, r, { viewport: { width: 390, height: 844 } });
@@ -95,7 +110,7 @@ jobs.push(["loader", async () => {
   const done = await p.waitForFunction(() => document.documentElement.dataset.loaded === "1", null, { timeout: 6000 }).then(() => true, () => false);
   say(done, "loader hands over", `${Date.now() - t} ms after load`);
   await p.waitForTimeout(1500);
-  say((await p.locator("canvas").count()) <= 1 && (await p.locator("[data-stage] canvas").count()) === 1, "loader gives its canvas back");
+  say((await p.locator("canvas:not([data-metal] canvas)").count()) <= 1 && (await p.locator("[data-stage] canvas").count()) === 1, "loader gives its canvas back");
 }]);
 await Promise.all(jobs.map(([name, run]) => run().catch((e) => say(false, name, e.message.split("\n")[0]))));
 console.log(out.sort().join("\n"));

@@ -8,7 +8,7 @@ import { getDrives, getMyDrives, getMyRequest, getOpen, type PublicDrive } from 
 import s from "@/components/join/join.module.css";
 import { Desk, Sent, shapeOf } from "@/components/join/Status";
 import { memberQuestions, nameOfDomain } from "@/components/join/words";
-import { MetalSlot } from "@/components/metal/MetalSlot";
+import { MetalFirst } from "@/components/metal/MetalFirst";
 import { NoScript } from "@/components/site/NoScript";
 import { ButtonLink } from "@/components/site/ui";
 import { domains, site } from "@/lib/content";
@@ -32,7 +32,7 @@ export default async function JoinPage() {
           {drives === null && <p className={s.note}>The list of recruitment drives didn’t load. Give it a minute and reload the page.</p>}
           <Suspense fallback={null}><Yours /></Suspense>
         </div>
-        <MetalSlot shape="people" className={s.metal} />
+        <MetalFirst shape="people" className={s.metal} />
         {now.length > 0 && <ul className={s.drives}>{now.map((d) => <Drive key={d.slug} drive={d} />)}</ul>}
         <div className={s.ask}>
           <Suspense fallback={<div className={s.waiting} role="status">Checking whether you can apply<NoScript what="Applying" /></div>}><You open={open} driving={driving} /></Suspense>

@@ -6,8 +6,9 @@ import { siteUrl } from "@/lib/env";
 import { wake } from "@/components/site/theme/theme";
 import "./globals.css";
 
-const text = Zalando_Sans({ subsets: ["latin"], variable: "--font-text" });
-const display = Zalando_Sans_Expanded({ subsets: ["latin"], variable: "--font-display" });
+// While the real ones load, a font every phone has stands in, stretched in globals.css to the same width, so no line breaks anew when they arrive.
+const text = Zalando_Sans({ subsets: ["latin"], variable: "--font-text", adjustFontFallback: false, fallback: ["Text stand-in"] });
+const display = Zalando_Sans_Expanded({ subsets: ["latin"], variable: "--font-display", adjustFontFallback: false, fallback: ["Display stand-in"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

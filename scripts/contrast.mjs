@@ -8,7 +8,7 @@ const run = async (w, h, route) => {
   if (process.argv[2] === "light") await p.context().addCookies([{ name: "theme", value: "light", url: base }]);
   await p.addInitScript(() => sessionStorage.setItem("gfg:loaded", "1"));
   await p.goto(base + route);
-  await p.waitForSelector("[data-stage=ready]", { timeout: 15000 });
+  await p.waitForSelector("[data-stage=ready], html[data-lite]", { timeout: 15000, state: "attached" });
   const bad = new Map(); let n = 0;
   const screens = await p.evaluate(() => Math.ceil(document.documentElement.scrollHeight / innerHeight));
   for (let i = 0; i < screens; i += Math.max(0.9, screens / 14)) {

@@ -56,6 +56,8 @@ BASE=http://localhost:3000 CRON_SECRET=x node scripts/check-lists.mjs  # downloa
 BASE=http://localhost:3000 node scripts/check-roles.mjs  # opens every room as every role, after any change to who may do what
 node scripts/check-links.mjs              # broken links and missing anchors, with the site running
 BASE=http://localhost:3000 node scripts/check-site.mjs   # every page: layout, keyboard, no JavaScript, no WebGL
+BASE=http://localhost:3000 node scripts/phone.mjs plain /    # scrolls like a thumb on a slow phone, next to a bare page: lost frames, jumps, work per frame
+BASE=http://localhost:3000 node scripts/first.mjs /          # how soon a page shows on a slow phone and line
 BASE=http://localhost:3000 node scripts/check-flows.mjs  # joins, books, cancels, scans, certifies and leaves, in a real browser
 ```
 

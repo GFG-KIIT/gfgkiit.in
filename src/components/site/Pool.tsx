@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isLite } from "@/lib/lite";
 import { LOGO_ARC_WIDTH } from "./Logo";
 /** The top half of the mark, shaded as a chrome casting from the exact outline in Logo.tsx. */
 import cast from "./mark-cast.webp";
@@ -33,7 +34,8 @@ export function Pool({ className }: { className?: string }) {
   useEffect(() => {
     const el = svg.current!;
     const area = el.closest("footer")!;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Every ripple redraws the whole pool. On a phone the water is calm.
+    if (isLite() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const height = new Float32Array(COLUMNS);
     const speed = new Float32Array(COLUMNS);

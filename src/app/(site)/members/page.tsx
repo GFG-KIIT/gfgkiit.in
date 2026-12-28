@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { JoinForm } from "@/components/members/JoinForm";
 import { Wall } from "@/components/members/Wall";
 import styles from "@/components/members/wall.module.css";
-import { MetalSlot } from "@/components/metal/MetalSlot";
+import { MetalFirst } from "@/components/metal/MetalFirst";
 import { SampleNote } from "@/components/site/SampleNote";
 import ui from "@/components/site/ui.module.css";
 import { countOf, domains, site } from "@/lib/content";
@@ -26,7 +26,7 @@ export default async function MembersPage() {
             {/* A plain link: Next's own does nothing when #join is already in the address. */}
             <a href="#join" className={`${ui.button} ${ui.clear}`}>Try a pass on</a>
           </div>
-          <MetalSlot shape="people" className={styles.metal} />
+          <MetalFirst shape="people" className={styles.metal} />
         </div>
       </section>
       <Wall people={people} domains={domains} />

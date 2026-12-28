@@ -4,7 +4,7 @@ import { Builds } from "@/components/about/Builds";
 import { Pour } from "@/components/about/Pour";
 import { Week } from "@/components/about/Week";
 import styles from "@/components/about/about.module.css";
-import { MetalSlot } from "@/components/metal/MetalSlot";
+import { MetalFirst } from "@/components/metal/MetalFirst";
 import { ButtonLink } from "@/components/site/ui";
 import { bits, domains, firstMonth, paces, questions, site } from "@/lib/content";
 import { getPeople } from "@/lib/content-db";
@@ -35,7 +35,7 @@ export default async function AboutPage() {
             Students teaching students at KIIT. You pick one of {domains.length} domains and build something small next to someone who got stuck in the same place last year.
           </p>
         </div>
-        <MetalSlot shape="mark" className={styles.mark} />
+        <MetalFirst shape="mark" className={styles.mark} />
         <dl className={styles.facts}>
           <div><dt>Costs</dt><dd>Nothing</dd></div>
           <div><dt>Takes</dt><dd>As much time as you give it</dd></div>

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { paintTube } from "./tube";
+import { animate } from "motion";
+import { isLite, onDesktop } from "@/lib/lite";
+import { paintTube, paintTubeSoon } from "./tube";
 import styles from "./pour.module.css";
 
 const pour = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
@@ -28,7 +28,9 @@ export function Pour({ radii, thread = 3 }: { radii: number[]; thread?: number }
     let box = { x: 0, y: 0, w: 0, h: 0, down: false };
     let dpr = 1;
     let seen = false;
-    let tween: gsap.core.Tween | undefined;
+    let moving = false;
+    let later: (() => void) | undefined;
+    let tween: ReturnType<typeof animate> | undefined;
 
     const draw = () => {
       if (!spots.length || !canvas.width) return;
@@ -37,7 +39,9 @@ export function Pour({ radii, thread = 3 }: { radii: number[]; thread?: number }
         across: (box.down ? s.x - box.x : s.y - box.y) * dpr,
         r: now[i] * dpr,
       }));
-      paintTube(ctx, beads, thread * dpr, light, box.down);
+      later?.();
+      if (isLite() && !moving) later = paintTubeSoon(ctx, beads, thread * dpr, light, box.down);
+      else paintTube(ctx, beads, thread * dpr, light, box.down);
     };
     /** One pixel per pixel while it moves, full sharpness when it lands. A quarter of the work on a phone. */
     const sharpen = (to: number) => {
@@ -67,24 +71,26 @@ export function Pour({ radii, thread = 3 }: { radii: number[]; thread?: number }
     };
 
     set.current = (next) => {
-      tween?.kill();
+      // The first call, as the page opens, asks for what is already there.
+      if (!moving && next.every((r, i) => r === now[i])) return;
+      tween?.stop();
       if (still) {
         now = [...next];
         return draw();
       }
       const old = [...now];
-      const run = { t: 0 };
       if (dpr > 1) sharpen(1);
       // The far end hears about it last.
-      tween = gsap.to(run, {
-        t: 1, duration: 1.1, ease: "none", onUpdate: () => {
+      moving = true;
+      tween = animate(0, 1, {
+        duration: 1.1, ease: "linear", onUpdate: (t) => {
           now = next.map((r, i) => {
             const lag = (i / next.length) * 0.45;
-            return old[i] + (r - old[i]) * pour(Math.min(Math.max((run.t - lag) / 0.55, 0), 1));
+            return old[i] + (r - old[i]) * pour(Math.min(Math.max((t - lag) / 0.55, 0), 1));
           });
           draw();
         },
-        onComplete: () => sharpen(Math.min(window.devicePixelRatio, 2)),
+        onComplete: () => { moving = false; sharpen(Math.min(window.devicePixelRatio, 2)); },
       });
     };
 
@@ -93,19 +99,19 @@ export function Pour({ radii, thread = 3 }: { radii: number[]; thread?: number }
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
     io.observe(host);
     // The softbox stays where it is, so its reflection slides as the metal goes by. Phones keep their frames for scrolling.
-    gsap.registerPlugin(ScrollTrigger);
-    const trigger = still || !window.matchMedia("(hover: hover)").matches ? undefined : ScrollTrigger.create({
+    const stop = still ? undefined : onDesktop(({ ScrollTrigger }) => { ScrollTrigger.create({
       trigger: host, start: "top bottom", end: "bottom top",
       onUpdate: (self) => {
         const next = (self.progress - 0.5) * 0.9;
-        if (!seen || tween?.isActive() || Math.abs(next - light) < 0.008) return;
+        if (!seen || moving || Math.abs(next - light) < 0.008) return;
         light = next;
         draw();
       },
-    });
+    }); });
     return () => {
-      tween?.kill();
-      trigger?.kill();
+      tween?.stop();
+      later?.();
+      stop?.();
       ro.disconnect();
       io.disconnect();
       set.current = null;

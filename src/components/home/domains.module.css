@@ -125,3 +125,42 @@
     transition: none;
   }
 }
+/* Phones: a plain list that scrolls by itself, every name beside its own shape. */
+.picture {
+  display: none;
+}
+:global(html[data-lite]) .pin {
+  padding-top: 40px;
+}
+:global(html[data-lite]) .metal {
+  display: none;
+}
+:global(html[data-lite]) .window li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(104px, 30vw, 190px);
+  align-items: center;
+  column-gap: 18px;
+  padding: 18px 0;
+}
+:global(html[data-lite]) .window li + li {
+  border-top: 1px solid var(--line);
+}
+:global(html[data-lite]) .window h3 {
+  align-self: end;
+}
+:global(html[data-lite]) .more {
+  align-self: start;
+  margin-top: 8px;
+}
+:global(html[data-lite]) .picture {
+  display: block;
+  grid-area: 1 / 2 / span 2;
+}
+.picture img {
+  width: 100%;
+  height: auto;
+}
+:global(html[data-theme="dark"]) .picture [data-tone="light"],
+:global(html:not([data-theme="dark"])) .picture [data-tone="dark"] {
+  display: none;
+}

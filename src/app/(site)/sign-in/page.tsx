@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import s from "@/components/account/account.module.css";
 import { ForgetDrafts } from "@/components/join/draft";
-import { MetalSlot } from "@/components/metal/MetalSlot";
+import { MetalFirst } from "@/components/metal/MetalFirst";
 import { Button, ButtonLink, Field } from "@/components/site/ui";
 import { NoScript } from "@/components/site/NoScript";
 import { safeNext } from "@/lib/account";
@@ -51,7 +51,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
             </>
           )}
         </div>
-        <MetalSlot shape="mark" className={s.metal} />
+        <MetalFirst shape="mark" className={s.metal} />
       </div>
     </main>
   );

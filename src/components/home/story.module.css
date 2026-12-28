@@ -273,3 +273,31 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Phones: six photographs of the figure, one fading into the next. Fading is the one thing a phone's screen does for free. */
+.photos {
+  display: none;
+}
+:global(html[data-lite]) .figure {
+  display: none;
+}
+:global(html[data-lite]) .photos {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.photos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 260ms linear, transform 420ms var(--ease-out);
+}
+.photos [data-on] {
+  opacity: 1;
+  transform: none;
+}

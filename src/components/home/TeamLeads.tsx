@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Cast } from "@/components/members/Cast";
 import styles from "./team.module.css";
 
@@ -11,21 +11,7 @@ type Lead = { name: string; avatar?: string; domain: string };
 const reach = (i: number, on: number | null) => (on === null || Math.abs(i - on) > 2 ? undefined : i - on);
 
 export function TeamLeads({ leads }: { leads: Lead[] }) {
-  const list = useRef<HTMLUListElement>(null);
   const [on, setOn] = useState<number | null>(null);
-
-  // No hover on touch, so the row crossing the middle of the screen gets the swell.
-  useEffect(() => {
-    if (!window.matchMedia("(hover: none) and (prefers-reduced-motion: no-preference)").matches) return;
-    const read = () => {
-      const box = list.current!.getBoundingClientRect();
-      const row = Math.floor(((window.innerHeight * 0.5 - box.top) / box.height) * leads.length);
-      setOn(row >= 0 && row < leads.length ? row : null);
-    };
-    read();
-    window.addEventListener("scroll", read, { passive: true });
-    return () => window.removeEventListener("scroll", read);
-  }, [leads.length]);
 
   const beads = (kind: string, face: boolean) => (
     <div className={kind}>
@@ -50,7 +36,7 @@ export function TeamLeads({ leads }: { leads: Lead[] }) {
           </filter>
         </svg>
       </div>
-      <ul ref={list} className={styles.rows}>
+      <ul className={styles.rows}>
         {leads.map((l, i) => (
           <li key={i} data-on={i === on || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && setOn(i)}>
             <span className={styles.domain}>{l.domain}</span>

@@ -1,9 +1,9 @@
-// Scrolls a page like a person and reports frame times. BASE=... node scripts/smooth.mjs [route] [cpu slowdown]
+// Scrolls a page like a person at a computer and reports frame times. For phones there is scripts/phone.mjs. BASE=... node scripts/smooth.mjs [route] [cpu slowdown]
 import { chromium } from "@playwright/test";
 const base = process.env.BASE ?? "http://localhost:3000";
 const [, , route = "/", slow = "1"] = process.argv;
 const b = await chromium.launch({ channel: "chromium", args: ["--use-angle=gl-egl", "--enable-gpu", "--ignore-gpu-blocklist"] });
-for (const [w, h] of [[1440, 900], [390, 844]]) {
+for (const [w, h] of [[1440, 900]]) {
   const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: w < 800 ? 2 : 1, hasTouch: w < 800, isMobile: w < 800 });
   await p.addInitScript(() => sessionStorage.setItem("gfg:loaded", "1"));
   await p.goto(base + route);

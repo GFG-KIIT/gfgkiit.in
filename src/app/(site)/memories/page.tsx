@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
-import { MetalSlot } from "@/components/metal/MetalSlot";
+import { MetalFirst } from "@/components/metal/MetalFirst";
 import { Print } from "@/components/memories/Print";
 import album from "@/components/memories/album.module.css";
 import { getAlbums } from "@/lib/content-db";
@@ -28,7 +28,7 @@ export default async function MemoriesPage() {
         <div>
           <h1 className="t-hero">The chapter album</h1>
         </div>
-        <MetalSlot shape="frames" className={styles.metal} />
+        <MetalFirst shape="frames" className={styles.metal} />
       </header>
       <div className={`on-paper ${styles.floor}`}>
         <div className="wrap">

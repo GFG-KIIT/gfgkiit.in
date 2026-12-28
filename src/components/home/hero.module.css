@@ -66,3 +66,36 @@
     max-width: 420px;
   }
 }
+/* Phones: a shorter turn, played from photographs. The frame is a little larger than the slot, because the tangle is. */
+.film {
+  display: none;
+}
+:global(html[data-lite]) .hero {
+  height: 200svh;
+}
+:global(html[data-lite]) .film {
+  position: absolute;
+  inset: -20% -4%;
+  display: block;
+  background: url("../metal/stills/hero-first-light.webp") center / contain no-repeat;
+}
+:global(html[data-lite][data-theme="dark"]) .film {
+  background-image: url("../metal/stills/hero-first-dark.webp");
+}
+:global(html[data-lite]) .film:has([data-on]) {
+  background: none;
+}
+.film canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+:global(html[data-lite]) .clicks {
+  filter: none;
+  transition: opacity 400ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-lite]) .hero {
+    height: 100svh;
+  }
+}

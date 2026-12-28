@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import gsap from "gsap";
+import { onDesktop } from "@/lib/lite";
 import { clamp, motion } from "@/lib/motion-store";
 import styles from "./team.module.css";
 
@@ -12,11 +12,11 @@ const step = (s: Spring, stiffness: number, damping: number, dt: number) => {
   s.x += s.v * dt;
 };
 
-/** Each pass has a tilt that follows the pointer and a swing you can knock by brushing past. Scrolling the page or the rack rocks them too. */
+/** Each pass has a tilt that follows the pointer and a swing you can knock by brushing past. Scrolling the page or the rack rocks them too. On a phone they hang still: see the end of team.module.css. */
 export function TeamRack({ count, children }: { count: number; children: ReactNode }) {
   const rack = useRef<HTMLUListElement>(null);
 
-  useEffect(() => {
+  useEffect(() => onDesktop(({ gsap }) => {
     const el = rack.current!;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -87,7 +87,7 @@ export function TeamRack({ count, children }: { count: number; children: ReactNo
       undo.forEach((f) => f());
       passes.forEach(({ li }) => ["--tx", "--ty", "--tz"].forEach((v) => li.style.removeProperty(v)));
     };
-  }, []);
+  }), []);
 
   return (
     <div className={styles.rackWrap}>

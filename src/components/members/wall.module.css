@@ -308,3 +308,8 @@ li[data-rank="core"] .name {
     transition: none;
   }
 }
+
+/* Phones: the drops still move together, without a filter as large as the list. */
+:global(html[data-lite]) .people[data-merged] {
+  filter: none;
+}

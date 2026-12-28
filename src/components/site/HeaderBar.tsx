@@ -1,6 +1,6 @@
 "use client";
 
-import { motion as m, useReducedMotion } from "motion/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -8,10 +8,11 @@ import { Logo } from "./Logo";
 import { ThemeToggle } from "./theme/ThemeToggle";
 import styles from "./header.module.css";
 
-/** Two drops chase the page you're on. The filter melts them together on the way, so they stretch like liquid. */
+const Drops = dynamic(() => import("./Drops"), { ssr: false });
+
+/** The bar of pages on a computer, one menu on a phone. */
 export function HeaderBar({ name, nav, corner, account }: { name: string; nav: { label: string; href: string }[]; /** The right end of the bar. */ corner: ReactNode; /** The last line of the phone menu. */ account?: ReactNode }) {
   const path = usePathname();
-  const still = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(path);
   const panel = useRef<HTMLDivElement>(null);
@@ -64,7 +65,6 @@ export function HeaderBar({ name, nav, corner, account }: { name: string; nav: {
       </Link>
     </li>
   ));
-  const move = (stiffness: number, damping: number) => (still ? { duration: 0 } : { type: "spring" as const, stiffness, damping });
 
   return (
     <header className={styles.header}>
@@ -83,10 +83,7 @@ export function HeaderBar({ name, nav, corner, account }: { name: string; nav: {
           </filter>
         </svg>
         {drop && (
-          <div className={styles.drops} aria-hidden="true">
-            <m.i initial={false} animate={{ x: drop.x, width: drop.w }} transition={move(420, 34)} />
-            <m.i initial={false} animate={{ x: drop.x + drop.w * 0.2, width: drop.w * 0.6 }} transition={move(130, 19)} />
-          </div>
+          <Drops {...drop} />
         )}
         <ul ref={bar}>{links}</ul>
       </nav>
