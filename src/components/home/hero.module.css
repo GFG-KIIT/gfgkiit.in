@@ -1,0 +1,68 @@
+.hero {
+  height: 250svh;
+}
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  padding: 0 var(--edge) clamp(26px, 5svh, 56px);
+  overflow: clip;
+}
+/* Same place and size as the mark in the loader, so one becomes the other. */
+.metal {
+  position: absolute;
+  top: 45svh;
+  left: 50%;
+  width: min(62vw, 620px);
+  aspect-ratio: 602 / 306;
+  translate: -50% -50%;
+}
+.title {
+  position: relative;
+  font-size: clamp(34px, 4.6vw, 76px);
+}
+.title span {
+  display: block;
+}
+.clicks {
+  transition: opacity 700ms var(--ease-out), filter 700ms var(--ease-out);
+}
+/* The second line waits for the metal to line up. Without the 3D it is simply there. */
+:global(html[data-gl]:not([data-clicked])) .clicks {
+  opacity: 0.14;
+  filter: blur(8px);
+}
+.side {
+  position: relative;
+  max-width: 350px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-top: 20px;
+}
+@media (max-aspect-ratio: 4/5) {
+  .metal {
+    width: 78vw;
+  }
+}
+@media (max-width: 800px) {
+  .pin {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 18px;
+  }
+  .title {
+    font-size: clamp(34px, 9.6vw, 60px);
+  }
+  .side {
+    max-width: 420px;
+  }
+}

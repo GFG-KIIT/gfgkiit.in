@@ -1,0 +1,159 @@
+.page {
+  display: grid;
+  align-content: start;
+  gap: clamp(28px, 5vh, 52px);
+  min-height: 90svh;
+  padding-block: clamp(116px, 17vh, 170px) var(--gap);
+}
+.qr {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 14px;
+  background: #fff;
+}
+/* The code first and as large as the paper allows: this page is held up at a door. */
+.pass.pass {
+  --stub: clamp(270px, 28vw, 400px);
+  max-width: 1080px;
+}
+.face {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(22px, 3vw, 48px);
+  align-items: center;
+}
+.face[data-plain] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.who {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+.who h2 {
+  font-size: clamp(30px, 3.2vw, 52px);
+}
+.state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 550;
+}
+/* A bead: green when it opens the door, plain metal when it doesn't. */
+.state::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 26%, #fff 8%, #b9c3bd 30%, #28312c 72%, #8d9893);
+}
+.state[data-good]::before {
+  background: radial-gradient(circle at 38% 26%, #fff 6%, #63bd7c 32%, #0b4a2b 76%, #2e8e46);
+}
+.facts {
+  display: grid;
+  align-content: space-between;
+  gap: 22px;
+  height: 100%;
+}
+.facts dt {
+  color: var(--quiet);
+  font-size: 15px;
+}
+.facts dd {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(19px, 1.55vw, 24px);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.after {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  max-width: 56ch;
+}
+.after a:not([class]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bottle);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.cancel {
+  width: 100%;
+}
+.cancel summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.cancel summary::-webkit-details-marker {
+  display: none;
+}
+.cancel form {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding-top: 10px;
+}
+.bad {
+  color: var(--bad);
+  font-weight: 550;
+}
+.bad:empty {
+  display: none;
+}
+.checkIn, .checkIn > div {
+  display: grid;
+  gap: 24px;
+}
+.checkIn > div {
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.door {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.door button {
+  min-height: 60px;
+  padding-inline: 38px;
+  font-size: 19px;
+}
+.door [aria-disabled="true"], .cancel [aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+@media (max-width: 767px) {
+  .page {
+    padding-top: 100px;
+  }
+  .face {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .face .qr {
+    max-width: none;
+  }
+  /* Whoever is checking someone in has already scanned it, or doesn't need to. */
+  .page[data-door] .face .qr {
+    max-width: 160px;
+  }
+}
+@media (min-width: 768px) {
+  .checkIn > div {
+    display: none;
+  }
+}

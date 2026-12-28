@@ -1,0 +1,298 @@
+/* The frame around every dashboard page. Phones first: the bar sits where a thumb reaches. */
+.frame {
+  --bar: calc(64px + env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  font-size: 16px;
+}
+/* A field reached with the keyboard must not end up behind the bar. */
+:global(html):has(.frame) {
+  scroll-padding-bottom: 96px;
+}
+.skip {
+  position: fixed;
+  z-index: 60;
+  top: 10px;
+  left: 10px;
+  padding: 12px 20px;
+  color: #f1f7f3;
+  background: var(--fill);
+  border-radius: 99px;
+  transform: translateY(-80px);
+}
+.skip:focus {
+  transform: none;
+}
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-content: start;
+  padding: 14px 16px calc(var(--bar) + 40px);
+}
+.main:focus {
+  outline: none;
+}
+
+.rail {
+  display: none;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 8px;
+}
+.phone {
+  padding: 4px 6px 0 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.brand svg {
+  width: 38px;
+  color: var(--green);
+}
+
+/* Rooms */
+.rooms {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.rooms p {
+  padding: 0 12px 4px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+.rooms a,
+.exits :is(a, button),
+.close {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  text-align: left;
+  transition: background-color 180ms var(--ease-out);
+}
+.rooms svg,
+.exits svg {
+  flex: none;
+  width: 18px;
+  color: var(--quiet);
+}
+.rooms a[aria-current] {
+  font-weight: 600;
+  background: var(--mint);
+}
+.rooms a[aria-current] svg,
+.bar a[aria-current] svg {
+  color: var(--bottle);
+}
+@media (hover: hover) {
+  .rooms a:not([aria-current]):hover,
+  .exits :is(a, button):hover {
+    background: rgb(var(--tint) / 0.06);
+  }
+}
+
+/* The person */
+.person {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.person p {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.person strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.person p span {
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+/* The bar on phones */
+.bar {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0;
+  display: flex;
+  height: var(--bar);
+  padding: 0 6px env(safe-area-inset-bottom);
+  background: var(--card);
+  box-shadow: 0 -1px 0 var(--line);
+}
+.bar > * {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 64px;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+  border-radius: 14px;
+}
+.bar svg {
+  color: var(--quiet);
+}
+.bar a[aria-current] {
+  font-weight: 600;
+}
+.bar :focus-visible {
+  outline-offset: -4px;
+}
+
+.sheet {
+  width: 100%;
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 24px 24px 0 0;
+  transition: translate 280ms var(--ease-out);
+}
+.sheet[open] {
+  translate: 0 0;
+}
+@starting-style {
+  .sheet[open] {
+    translate: 0 60px;
+  }
+}
+.sheet::backdrop {
+  background: rgb(12 19 16 / 0.45);
+}
+.sheet > div {
+  display: grid;
+  gap: 14px;
+  padding: 18px 16px 0;
+}
+.sheet .person {
+  padding-inline: 12px;
+}
+.sheet .rooms {
+  gap: 8px;
+}
+.sheet .rooms ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+}
+.sheet .exits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.close {
+  position: sticky;
+  bottom: 0;
+  justify-content: center;
+  min-height: calc(60px + env(safe-area-inset-bottom));
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  font-weight: 550;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+@media (min-width: 900px) {
+  .frame {
+    --bar: 0px;
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+  }
+  .bar,
+  .sheet,
+  .phone {
+    display: none;
+  }
+  .rail {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+    background: color-mix(in srgb, var(--mist) 55%, var(--paper));
+    border-right: 1px solid var(--line);
+  }
+  .brand {
+    min-height: 68px;
+    padding: 0 24px;
+  }
+  .brand:focus-visible {
+    outline-offset: -8px;
+  }
+  .rail .rooms {
+    gap: 9px;
+    padding: 4px 12px 16px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .rail :is(.rooms a, .exits a, .exits button) {
+    min-height: 32px;
+    padding-block: 3px;
+    border-radius: 10px;
+  }
+  .rail :is(.rooms, .exits) :focus-visible {
+    outline-offset: -2px;
+  }
+  .rail .you {
+    padding: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .rail .person {
+    padding: 0 12px 8px;
+  }
+  .main {
+    width: 100%;
+    /* Fills the page up to a laptop's width. Past that it grows a little and stays in the middle. */
+    max-width: clamp(1280px, 70vw, 1560px);
+    margin-inline: auto;
+    gap: 26px;
+    padding: 40px clamp(28px, 3.6vw, 56px) 80px;
+  }
+}
+/* A tablet held in the hand still needs finger-sized rows. */
+@media (min-width: 900px) and (pointer: coarse) {
+  .rail :is(.rooms a, .exits a, .exits button) {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
+}
+@media print {
+  .rail,
+  .phone,
+  .bar {
+    display: none;
+  }
+  .frame {
+    display: block;
+  }
+}

@@ -1,0 +1,136 @@
+/* What the tasks, meetings and sponsors rooms need beyond the kit. */
+
+/* One line and a button. Everything else is folded away under it. */
+.quick {
+  padding: 16px 18px 18px;
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.quick > form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 10px;
+}
+.quick > form > * {
+  grid-column: 1 / -1;
+  max-width: none;
+}
+.quick > form > :first-child {
+  grid-column: 1;
+}
+/* The kit keeps the button and the answer in one box. Here the button sits beside the line, the answer below. */
+.quick > form > :last-child {
+  display: contents;
+}
+.quick > form > :last-child > button {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: end;
+  min-height: 48px;
+}
+/* Keeps the button level with the line when an error appears under it. */
+.quick > form > [data-bad] ~ :last-child > button {
+  margin-bottom: 30px;
+}
+.quick > form > :last-child > p {
+  grid-column: 1 / -1;
+}
+/* Out of the grid while empty, but still in the page for screen readers. */
+.quick > form > :last-child > p:empty {
+  position: absolute;
+}
+.quick details > div {
+  display: grid;
+  gap: 18px;
+  padding-top: 8px;
+}
+@media (min-width: 900px) {
+  .quick {
+    padding: 18px 22px 20px;
+  }
+}
+
+/* Folded away until someone wants it. */
+.fold > summary,
+.quick summary {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 550;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker,
+.quick summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::after,
+.quick summary::after {
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0;
+  content: "";
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.fold[open] > summary::after,
+.quick details[open] > summary::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+.fold > summary > span {
+  color: var(--quiet);
+  font-weight: 450;
+}
+.fold > summary + * {
+  margin-top: 8px;
+}
+
+/* Something a person wrote, with their line breaks. */
+.written {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.quiet {
+  color: var(--quiet);
+}
+
+/* Lines of notes, each able to become a task. */
+.lines {
+  display: grid;
+}
+.lines li {
+  display: flex;
+  gap: 6px 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+.lines li + li {
+  border-top: 1px solid var(--line);
+}
+.lines li > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lines li > :last-child:not(:first-child) {
+  flex: none;
+}
+.lines a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bottle);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* A jump that only helps where the side column has moved to the bottom. */
+@media (min-width: 1200px) {
+  .jump.jump.jump {
+    display: none;
+  }
+}

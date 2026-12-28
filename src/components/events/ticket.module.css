@@ -1,0 +1,310 @@
+/* A ticket is two pieces. Each has a chrome rim (::before) and a paper face (::after) with half of every hole bitten out of
+   the shared edge, so the pieces fit until they're pulled apart. */
+.ticket {
+  --stub: clamp(200px, 19vw, 290px);
+  --chrome: linear-gradient(104deg, #f9fcfa 0%, #87928c 9%, #eef3f0 21%, #525d57 33%, #dbe3df 42%, #fff 52%, #7b8680 63%, #e7edea 74%, #4d5852 86%, #f4f8f6 100%);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  filter: drop-shadow(0 1px 1px rgb(12 19 16 / 0.18)) drop-shadow(0 26px 26px rgb(12 19 16 / 0.16));
+}
+.body, .stub {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(24px, 2.5vw, 40px);
+}
+.body {
+  --hole: 100% 50%;
+  --rim: inset(2.5px 0 2.5px 2.5px round 25px 10px 10px 25px);
+  padding-right: clamp(32px, 3.4vw, 56px);
+}
+.stub {
+  --hole: 0 50%;
+  --rim: inset(2.5px 2.5px 2.5px 0 round 10px 25px 25px 10px);
+  transform-origin: 0 100%;
+}
+.body::before, .stub::before, .body::after, .stub::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask: radial-gradient(circle at var(--hole), transparent calc(var(--r) - 0.5px), #000 calc(var(--r) + 0.5px)) 0 0 / 100% 20px round;
+}
+.body::before, .stub::before {
+  --r: 5px;
+  background: var(--chrome);
+}
+.body::before { border-radius: 28px 12px 12px 28px; }
+.stub::before { border-radius: 12px 28px 28px 12px; }
+.body::after, .stub::after {
+  --r: 7px;
+  background: var(--sheet);
+  clip-path: var(--rim);
+}
+
+/* In a list */
+.linked {
+  width: calc(50% + 50% * var(--length));
+  min-width: min(100%, 480px);
+}
+.linked .stub {
+  transition: transform 420ms var(--ease-out);
+}
+.name {
+  font-size: clamp(26px, 2.6vw, 42px);
+}
+/* anywhere, not break-word: a pasted link mustn't widen the grid the ticket lies in either. */
+.linked h3, .torn h3, .name, .summary, .meta {
+  overflow-wrap: anywhere;
+}
+.summary {
+  max-width: 44ch;
+  margin-top: 14px;
+}
+.meta {
+  margin-top: 6px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+.when {
+  margin-top: clamp(26px, 3vw, 48px);
+}
+.when p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+.when p span:nth-child(2) {
+  color: var(--quiet);
+}
+.hours {
+  display: flex;
+  gap: 3px;
+}
+.hours i {
+  flex: 1 1 0;
+  height: 12px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #9aa5a0, #fff 30%, #c3ccc7 52%, #7c8882 78%, #dfe6e2);
+}
+.hours i[data-night] {
+  background: linear-gradient(180deg, #2a352f, #8e9a94 24%, #1b2420 44%, #0c1310 74%, #46524c);
+}
+.date {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  height: 100%;
+}
+.date time {
+  font-family: var(--font-display), sans-serif;
+  letter-spacing: -0.04em;
+}
+.date b {
+  display: block;
+  font-weight: 450;
+  font-size: clamp(64px, 6.4vw, 104px);
+  line-height: 0.86;
+  font-variant-numeric: lining-nums;
+}
+.date time > span {
+  font-size: clamp(22px, 1.9vw, 30px);
+}
+.date small {
+  display: block;
+  font-family: var(--font-text), sans-serif;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--quiet);
+}
+.go {
+  color: var(--bottle);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+/* Called off: the ink has gone pale and the date is struck out. Still readable, still a link. */
+.said {
+  font-weight: 550;
+}
+.off :is(h3, .summary, .when p, .date time) {
+  color: var(--quiet);
+}
+.off :is(.date b, .date time > span) {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.off .hours {
+  opacity: 0.4;
+}
+
+/* Finished: torn along one ragged line, and the stub has come away. */
+.torn {
+  --tear: 16px;
+  --stub: clamp(230px, 21vw, 310px);
+  filter: drop-shadow(0 1px 1px rgb(12 19 16 / 0.2)) drop-shadow(0 16px 14px rgb(12 19 16 / 0.12));
+}
+.torn .body {
+  clip-path: var(--body-side);
+  padding-block: 26px 28px;
+}
+.torn .stub {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  margin-left: calc(var(--tear) * -1);
+  padding: 24px 28px 24px 42px;
+  clip-path: var(--stub-side);
+  transform: translate(var(--apart), 5px) rotate(var(--lean));
+}
+.torn :is(.body, .stub)::before, .torn :is(.body, .stub)::after {
+  mask: none;
+}
+.torn .body::before { border-radius: 28px 0 0 28px; }
+.torn .stub::before { border-radius: 0 28px 28px 0; }
+.torn .body::after { clip-path: inset(2.5px 0 2.5px 2.5px round 25px 0 0 25px); }
+.torn .stub::after { clip-path: inset(2.5px 2.5px 2.5px 0 round 0 25px 25px 0); }
+.torn .name {
+  font-size: clamp(24px, 2.3vw, 36px);
+}
+.torn .summary {
+  margin-top: 10px;
+}
+.held {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(20px, 1.6vw, 25px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+/* A real button to look at, though all of the stub can be pressed. */
+.torn .go {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 99px;
+  color: #f1f7f3;
+  background: var(--fill);
+  text-decoration: none;
+}
+.torn .stub small {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--quiet);
+}
+/* The tear happens as the ticket comes up the page, wherever the browser can tie it to the scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .torn .stub {
+      animation: come-away linear both;
+      animation-timeline: view();
+      animation-range: entry 90% cover 44%;
+    }
+  }
+}
+@keyframes come-away {
+  from {
+    transform: none;
+  }
+}
+/* The body leads to the event, the stub straight to its form. */
+.linked :is(h3 a, .go)::after, .torn .go::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+:is(.linked, .torn) a:focus-visible {
+  outline: none;
+}
+.torn a:focus-visible::after {
+  outline: 3px solid var(--bottle);
+  outline-offset: -11px;
+  border-radius: 28px;
+}
+.linked a:focus-visible::after {
+  outline: 3px solid var(--bottle);
+  outline-offset: 5px;
+  border-radius: 28px;
+}
+
+@media (hover: hover) {
+  .linked:hover .stub {
+    transform: rotate(2.4deg) translateX(3px);
+  }
+  .linked:hover h3 a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .torn .go {
+    transition: background-color 180ms var(--ease-out);
+  }
+  .torn .stub:hover .go {
+    background: var(--fill-hover);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .linked .stub { transition: none; }
+  .linked:hover .stub { transform: none; }
+}
+@media (max-width: 767px) {
+  .ticket {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .body::before, .stub::before, .body::after, .stub::after {
+    mask-size: 20px 100%;
+  }
+  .body {
+    --hole: 50% 100%;
+    --rim: inset(2.5px 2.5px 0 2.5px round 25px 25px 10px 10px);
+    padding: 26px 24px 32px;
+  }
+  .stub {
+    --hole: 50% 0;
+    --rim: inset(0 2.5px 2.5px 2.5px round 10px 10px 25px 25px);
+    padding: 26px 24px 24px;
+    transform-origin: 0 0;
+  }
+  .body::before { border-radius: 28px 28px 12px 12px; }
+  .stub::before { border-radius: 12px 12px 28px 28px; }
+  .linked {
+    width: 100%;
+  }
+  /* Cut to length still holds, only downwards. */
+  .linked .body {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(230px + 190px * var(--length));
+  }
+  .when {
+    margin-top: auto;
+    padding-top: 26px;
+  }
+  .date {
+    flex-direction: row;
+    align-items: end;
+  }
+  .date b {
+    display: inline;
+    font-size: 60px;
+  }
+  .torn .body {
+    clip-path: var(--body-below);
+    padding: 24px 24px 36px;
+  }
+  .torn .stub {
+    margin: calc(var(--tear) * -1) 0 0;
+    padding: 34px 24px 24px;
+    clip-path: var(--stub-above);
+    transform: translate(5px, var(--apart)) rotate(calc(var(--lean) * -0.5));
+  }
+  .torn .body::before { border-radius: 28px 28px 0 0; }
+  .torn .stub::before { border-radius: 0 0 28px 28px; }
+  .torn .body::after { clip-path: inset(2.5px 2.5px 0 2.5px round 25px 25px 0 0); }
+  .torn .stub::after { clip-path: inset(0 2.5px 2.5px 2.5px round 0 0 25px 25px); }
+}

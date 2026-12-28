@@ -1,0 +1,20 @@
+.payer {
+  display: grid;
+  gap: 20px;
+}
+.payer:not(:has(option[value="other"]:checked)) > :last-child {
+  display: none;
+}
+
+/* The bill as it was handed in. */
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--mist);
+  border-radius: 14px;
+}
+.over {
+  color: var(--bad);
+  font-weight: 550;
+}

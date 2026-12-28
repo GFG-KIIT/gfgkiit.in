@@ -1,0 +1,122 @@
+/* The mark's own bar is the waterline. Above it the studio, below it the pool that holds the links. */
+.footer {
+  --mark: min(58vw, 860px);
+  --shore: clamp(56px, 9vw, 130px);
+  --line-y: calc(var(--shore) + var(--mark) * 162 / 602);
+  position: relative;
+  overflow: clip;
+  /* The dark starts a little under the surface, so a trough never shows paper beneath the svg. */
+  background: linear-gradient(180deg, var(--paper), var(--wet) var(--line-y), #0f1713 calc(var(--line-y) + 40px));
+}
+.wrap {
+  position: relative;
+  padding-top: var(--line-y);
+}
+.mark {
+  position: absolute;
+  top: var(--shore);
+  left: var(--edge);
+  width: var(--mark);
+  overflow: visible;
+  pointer-events: none;
+}
+.deep {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mark) 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  column-gap: clamp(28px, 4.5vw, 80px);
+  min-height: calc(var(--mark) * 0.24 + 330px);
+  padding-block: clamp(44px, 4.6vw, 72px) 34px;
+  background: none;
+}
+.deep a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline transparent 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 180ms var(--ease-out);
+}
+.deep a:focus-visible {
+  outline-color: #eaf0ec;
+}
+.pages {
+  grid-column: 2;
+}
+.pages a {
+  font-family: var(--font-display), sans-serif;
+  letter-spacing: -0.02em;
+}
+.reach {
+  grid-column: 3;
+}
+.reach li a {
+  min-width: 44px;
+  color: var(--quiet);
+}
+.mail {
+  margin-bottom: 8px;
+}
+.name {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+}
+.name p + p {
+  margin-top: 14px;
+  color: var(--quiet);
+}
+.demo {
+  grid-column: 2 / -1;
+  grid-row: 3;
+  align-self: end;
+  max-width: 52ch;
+  color: var(--quiet);
+}
+@media (hover: hover) {
+  .deep a:hover {
+    color: #fff;
+    text-decoration-color: currentColor;
+  }
+}
+@media (max-width: 1100px) {
+  .footer {
+    --mark: min(82vw, 720px);
+  }
+  .deep {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    row-gap: 40px;
+    padding-top: calc(var(--mark) * 0.24 + 52px);
+  }
+  .pages, .name {
+    grid-column: 1;
+  }
+  .reach {
+    grid-column: 2;
+  }
+  .name, .demo {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+  .demo {
+    margin-top: -24px;
+  }
+}
+@media (max-width: 560px) {
+  .pages {
+    grid-column: 1 / -1;
+  }
+  .pages ul {
+    columns: 2;
+  }
+  .reach {
+    grid-column: 1 / -1;
+  }
+  .reach ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 22px;
+  }
+}

@@ -1,0 +1,70 @@
+.troubles {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.quiet {
+  color: var(--quiet);
+}
+
+/* A line, and what it comes to on the right. */
+.rows {
+  display: grid;
+}
+.rows li {
+  display: flex;
+  gap: 6px 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 8px 0;
+}
+.rows li + li {
+  border-top: 1px solid var(--line);
+}
+.rows li > :first-child {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.rows li > :last-child:not(:first-child) {
+  flex: none;
+}
+.rows strong {
+  font-weight: 600;
+}
+.rows a > span {
+  color: var(--quiet);
+}
+.rows a.go {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bottle);
+  font-weight: 550;
+}
+@media (hover: hover) {
+  .rows a:hover strong,
+  .names a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.names li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: center;
+  min-height: 44px;
+}
+.names li + li {
+  border-top: 1px solid var(--line);
+}
+.names span {
+  color: var(--quiet);
+  font-size: 15px;
+}

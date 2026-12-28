@@ -1,0 +1,41 @@
+.join {
+  padding-top: var(--gap);
+  /* 50vw counts the scrollbar too, so the fade behind the words would be a few pixels wider than the page. */
+  overflow-x: clip;
+}
+.metal {
+  width: min(100% - 2 * var(--edge), 1100px);
+  height: clamp(300px, 82svh, 860px);
+  margin-inline: auto;
+}
+/* Fades into the paper at the top of the footer, so the two read as one ending. */
+.words {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  align-items: end;
+  gap: 32px clamp(32px, 5vw, 90px);
+  padding-block: clamp(32px, 6vh, 70px) clamp(48px, 15vh, 160px);
+}
+.words::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: linear-gradient(180deg, transparent, var(--paper) 88%);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  margin-top: 26px;
+}
+@media (max-width: 900px) {
+  .words {
+    grid-template-columns: 1fr;
+  }
+  .metal {
+    height: 58svh;
+  }
+}

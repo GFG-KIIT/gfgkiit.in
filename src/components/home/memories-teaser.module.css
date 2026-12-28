@@ -1,0 +1,84 @@
+.section {
+  padding-block: var(--gap);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.head h2 {
+  max-width: 15ch;
+}
+/* Each pool is about two thirds of the one before. The gaps are where the necks go. */
+.spill {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 50fr 23fr 15fr 10fr;
+  gap: 3.2vw;
+  align-items: center;
+  margin-top: clamp(44px, 7vh, 80px);
+}
+.spill li {
+  position: relative;
+}
+.neck {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: calc(100% - 1.4vw);
+  width: 6vw;
+  height: 44%;
+  translate: 0 -50%;
+}
+/* Words hang below without moving the pools off their shared centre line. */
+.spill a {
+  position: absolute;
+  top: calc(100% + 26px);
+  left: 0;
+  min-width: 100%;
+  padding-left: 1vw;
+}
+.spill a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.spill h3 {
+  font-size: 17px;
+  line-height: 1.2;
+}
+.spill li:first-child h3 {
+  font-size: clamp(21px, 1.75vw, 28px);
+}
+.spill p {
+  margin-top: 6px;
+}
+
+/* On a phone the big pool sits on top and the three drops run along underneath it. */
+@media (max-width: 760px) {
+  .spill {
+    grid-template-columns: 42fr 31fr 21fr;
+    gap: 5vw;
+    align-items: start;
+    padding-bottom: 60px;
+  }
+  .spill li:first-child {
+    grid-column: 1 / -1;
+    margin-bottom: 128px;
+  }
+  .neck {
+    right: calc(100% - 2vw);
+    width: 9vw;
+  }
+  .spill li:nth-child(n + 3) {
+    align-self: center;
+  }
+  .spill li:nth-child(2) .neck {
+    display: none;
+  }
+  .spill a {
+    top: calc(100% + 20px);
+  }
+}

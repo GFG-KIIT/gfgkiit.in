@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-text), sans-serif;
+  --font-heading: var(--font-display), sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Liquid metal. The reasons are in DESIGN.md. [data-light] is paper that stays paper in the dark: prints, tickets, certificates, QR codes. */
+:root,
+[data-light] {
+  --paper: #f3f6f4;
+  --mist: #e3e9e5;
+  --card: #ffffff;
+  --ink: #0c1310;
+  --quiet: #434f49;
+  --line: rgb(12 19 16 / 0.13);
+  /* Ink and light as bare numbers, for rgb(var(--tint) / 0.24). Shadows don't use them: a shadow is dark in any light. */
+  --tint: 12 19 16;
+  --shine: 255 255 255;
+  /* The logo's own green. For the mark and large shapes; too light for small text. */
+  --green: #2e8e46;
+  /* The same green through thick glass. For links, small text and outlines. */
+  --bottle: #0b4a2b;
+  /* Bottle again, for whatever carries white text. Apart, because in the dark --bottle turns light. */
+  --fill: #0b4a2b;
+  --fill-hover: #0e5a35;
+  --glass: linear-gradient(180deg, #11633a, #0b4a2b 55%, #083a22);
+  --glass-hover: linear-gradient(180deg, #167a48, #0e5a35 55%, #0a472b);
+  --mint: #cfe6d6;
+  --bad: #a3261a;
+  --bad-fill: #a3261a;
+  --bad-soft: #f6e3e0;
+  /* The one dark section on a page. */
+  --night: #0f1713;
+  /* The beads of the header, a see-through pane, and wet sand above the footer's waterline. */
+  --bead: linear-gradient(180deg, #fff, #f3f7f5);
+  --pane: rgb(255 255 255 / 0.72);
+  --wet: #d3dcd7;
+  /* The wall behind the name plates, brighter at the top. */
+  --dawn: #fafcfb;
+  --dusk: #e9eeeb;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23434f49' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Polished metal, for type set at display sizes and for thin edges. Never behind body text. */
+  --mercury: linear-gradient(178deg, #59635e 0%, #eef2f0 17%, #aab4ae 31%, #2c3530 47%, #18201c 52%, #7d8983 66%, #f6f9f7 80%, #8a958f 100%);
+  /* Darker than --mercury, so its brightest band still reads on pearl. */
+  --metal-type: linear-gradient(178deg, #3c4641 8%, #7c8781 24%, #4d5852 33%, #1a221e 46%, #0f1613 56%, #56615b 70%, #7c8781 80%, #39433e 94%);
+  /* A pearl sheet of paper lying on the studio floor. */
+  --sheet: linear-gradient(180deg, #ffffff, #f4f7f5);
+  --lift: 0 1px 0 #fff inset, 0 0 0 1px var(--line), 0 30px 60px -40px rgb(12 19 16 / 0.45);
+}
+/* The same studio with the lights off, which is how the site opens. src/components/site/theme takes it off <html> for whoever turned the lights on. Paper from a printer is always white. */
+@media not print {
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0c120f;
+  --mist: #1a2420;
+  --card: #151d19;
+  --ink: #e8efeb;
+  --quiet: #a7b4ad;
+  --line: rgb(232 239 235 / 0.15);
+  --tint: 232 239 235;
+  --shine: 66 86 76;
+  --green: #3a9c53;
+  --bottle: #93d1aa;
+  --fill: #136139;
+  --fill-hover: #187647;
+  --glass: linear-gradient(180deg, #1c7d4b, #115b36 55%, #0b4327);
+  --glass-hover: linear-gradient(180deg, #229159, #166d42 55%, #0e5231);
+  --mint: #1c3b2a;
+  --bad: #ff9f92;
+  --bad-fill: #a3261a;
+  --bad-soft: #3b1c18;
+  --night: #18221d;
+  --bead: linear-gradient(180deg, #222d27, #161f1a);
+  --pane: rgb(232 239 235 / 0.07);
+  --wet: #1a2520;
+  --dawn: #19231e;
+  --dusk: #101814;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a7b4ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --metal-type: linear-gradient(178deg, #aab4ae 6%, #f6f9f7 24%, #c3ccc7 36%, #7d8983 47%, #8f9b95 56%, #dfe6e2 70%, #ffffff 80%, #a3afa9 94%);
+  --sheet: linear-gradient(180deg, #1c2621, #141c18);
+  --lift: 0 1px 0 rgb(232 239 235 / 0.12) inset, 0 0 0 1px var(--line), 0 30px 60px -40px rgb(0 0 0 / 0.9);
+}
+}
+[data-light] {
+  color: var(--ink);
+  color-scheme: light;
+}
+:root {
+  --edge: clamp(18px, 3.6vw, 60px);
+  --page: 1480px;
+  --gap: clamp(90px, 15vh, 180px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Slow to leave, quick through the middle, soft to land. How the metal moves. */
+  --ease-pour: cubic-bezier(0.65, 0, 0.15, 1);
+
+  /* shadcn's names */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--bottle);
+  --primary-foreground: #f1f7f3;
+  --secondary: var(--mist);
+  --secondary-foreground: var(--ink);
+  --muted: var(--mist);
+  --muted-foreground: var(--quiet);
+  --accent: var(--mint);
+  --accent-foreground: var(--ink);
+  --destructive: var(--bad);
+  --border: var(--line);
+  --input: rgb(var(--tint) / 0.42);
+  --ring: var(--bottle);
+  --radius: 0.875rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-padding-top: 100px;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display), sans-serif;
+    font-weight: 450;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--bottle);
+    outline-offset: 4px;
+  }
+  button:not(:disabled), select {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Shared type roles. Sizes live here so ten pages can't drift apart. */
+  .t-hero { font-size: clamp(42px, 7.2vw, 120px); line-height: 0.98; }
+  .t-title { font-size: clamp(32px, 4.5vw, 72px); }
+  .t-item { font-size: clamp(21px, 1.75vw, 28px); line-height: 1.12; }
+  .t-lead { font-size: clamp(18px, 1.45vw, 22px); line-height: 1.42; max-width: 46ch; }
+  .t-small { font-size: 15px; }
+  .t-metal { background: var(--metal-type); background-clip: text; -webkit-background-clip: text; color: transparent; }
+  .wrap { width: 100%; max-width: var(--page); margin-inline: auto; padding-inline: var(--edge); }
+  /* Opaque sections cover the metal. `studio` ones let it through. */
+  .on-paper { position: relative; background: var(--paper); }
+  .on-ink { position: relative; background: var(--night); color: #eaf0ec; --quiet: #a9b6af; --line: rgb(234 240 236 / 0.16); }
+  .studio { position: relative; }
+}
+
+/* The dark poured over the page, or drained off it: src/components/site/theme/water.ts cuts the shapes. */
+.water-rim {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  pointer-events: none;
+  view-transition-name: water-rim;
+  background: linear-gradient(118deg, #6d7873, #f8fbf9 14%, #9ba69f 24%, #2c3530 34%, #dfe6e2 44%, #ffffff 50%, #75807a 59%, #242d28 68%, #d3dbd7 79%, #fff 87%, #6d7873);
+}
+html[data-water]::view-transition-group(*),
+html[data-water]::view-transition-old(*),
+html[data-water]::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-water="out"]::view-transition-old(root) {
+  z-index: 1;
+}

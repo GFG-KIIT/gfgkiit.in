@@ -1,0 +1,206 @@
+/* Twice, because ticket.module.css sets this too and the order the two load in depends on the page you came from. */
+.ticket.ticket {
+  --stub: clamp(230px, 25vw, 360px);
+}
+/* The same height in every state, so nothing below it moves when the live part arrives. */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: clamp(400px, 34vw, 460px);
+}
+.form, .result {
+  grid-area: 1 / 1;
+}
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 22px;
+  align-items: start;
+  align-content: center;
+}
+/* Kept in place but out of reach, so the ticket doesn't change height while it tears. */
+.form[inert] {
+  visibility: hidden;
+}
+.send {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding-top: 6px;
+}
+.send button {
+  min-width: 150px;
+}
+.send button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+.bad {
+  flex: 1 1 100%;
+  color: var(--bad);
+  font-weight: 550;
+}
+.bad:empty {
+  display: none;
+}
+.seats, .why, .note {
+  color: var(--quiet);
+}
+.seats b {
+  color: var(--ink);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.going, .why {
+  grid-column: 1 / -1;
+  max-width: 62ch;
+}
+.going {
+  font-size: clamp(18px, 1.45vw, 22px);
+}
+.why a {
+  color: var(--bottle);
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.result {
+  align-self: center;
+  display: grid;
+  justify-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 550;
+  color: var(--bottle);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bottle);
+  font-size: clamp(18px, 1.6vw, 23px);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  overflow-wrap: anywhere;
+}
+.stub {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+.admit b {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(27px, 2.5vw, 40px);
+  font-weight: 450;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.admit b[data-empty] {
+  color: #6a756f;
+}
+.lines {
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 2px;
+}
+.lines b {
+  font-weight: 550;
+}
+.lines span {
+  color: var(--quiet);
+}
+.specimen {
+  position: absolute;
+  top: 47%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(34px, 3.9vw, 56px);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--green);
+  rotate: -16deg;
+}
+/* One corner gives, then the rest comes away. Someone who comes back later finds it already torn. */
+.ticket[data-torn] .stub {
+  transform: translate(12px, 16px) rotate(2.4deg);
+}
+.ticket[data-torn][data-now] .stub {
+  animation: tear 900ms both;
+}
+.ticket[data-torn][data-now] .specimen {
+  animation: stamp 240ms 760ms var(--ease-out) both;
+}
+@keyframes tear {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  46% { transform: rotate(4deg); animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+  70% { transform: translate(18px, 28px) rotate(0.8deg); animation-timing-function: var(--ease-out); }
+}
+@keyframes stamp {
+  from { opacity: 0; transform: scale(1.25); }
+}
+@media (max-width: 1100px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .form[inert] {
+    display: none;
+  }
+  .stub {
+    gap: 26px;
+  }
+  .specimen {
+    position: static;
+    order: 3;
+    margin-block: 6px 14px;
+    font-size: 46px;
+    rotate: -7deg;
+  }
+  .ticket[data-torn] .stub {
+    transform: translate(2px, 18px) rotate(-1.2deg);
+  }
+  .ticket[data-torn][data-now] .stub {
+    animation-name: tear-down;
+  }
+  @keyframes tear-down {
+    0% { transform: none; }
+    46% { transform: rotate(3deg); }
+    70% { transform: translate(4px, 28px) rotate(-0.4deg); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket[data-torn][data-now] .stub, .ticket[data-torn][data-now] .specimen {
+    animation: none;
+  }
+}

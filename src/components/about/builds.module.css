@@ -1,0 +1,141 @@
+.builds {
+  padding-bottom: var(--gap);
+}
+.under {
+  margin-top: 22px;
+  color: var(--quiet);
+}
+.list {
+  position: relative;
+  margin-top: clamp(40px, 6vh, 64px);
+  padding-right: calc(46% + clamp(28px, 5vw, 90px));
+}
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding-block: 12px;
+  font-size: clamp(18px, 1.45vw, 22px);
+  line-height: 1.3;
+  color: var(--quiet);
+  cursor: pointer;
+  transition: color 180ms var(--ease-out);
+}
+.row input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The bead rolls out from under the line and the words make room for it. */
+.row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background:
+    radial-gradient(38% 22% at 42% 20%, #fff 55%, transparent),
+    linear-gradient(178deg, #8d9893 0%, #e9eeeb 30%, #59635e 46%, #161e1a 54%, #6f7b75 70%, #f2f6f4 92%);
+  box-shadow: 0 5px 6px -3px rgb(12 19 16 / 0.5);
+  scale: 0;
+  transition: scale 280ms var(--ease-out);
+}
+.row > span:not(:global(.sr-only)) {
+  transition: translate 280ms var(--ease-out);
+}
+.row:has(:checked) {
+  color: var(--ink);
+  font-weight: 550;
+}
+.row:has(:checked)::before {
+  scale: 1;
+}
+.row:has(:checked) > span:not(:global(.sr-only)) {
+  translate: 34px 0;
+}
+.row:has(:focus-visible) {
+  outline: 3px solid var(--bottle);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+/* Bottle glass, thick: light pools at the bottom and catches the top edge. */
+.answer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46%;
+  display: grid;
+  align-items: end;
+  padding: clamp(28px, 3.4vw, 56px);
+  border-radius: 32px;
+  color: #eef6f1;
+  background:
+    radial-gradient(70% 46% at 78% 104%, rgb(88 222 142 / 0.5), transparent 70%),
+    radial-gradient(60% 30% at 22% -4%, rgb(214 255 230 / 0.32), transparent 70%),
+    linear-gradient(168deg, #0f5a36, #073420 58%, #0a4629);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.6),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 -20px 34px -22px rgb(150 255 195 / 0.75),
+    0 44px 60px -40px rgb(4 40 26 / 0.8);
+  visibility: hidden;
+}
+.row:has(:checked) + .answer {
+  visibility: visible;
+}
+.answer h3 {
+  font-size: clamp(36px, 4.6vw, 76px);
+  letter-spacing: -0.04em;
+  hyphens: manual;
+}
+.answer p {
+  max-width: 30ch;
+  margin-top: 20px;
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.4;
+}
+@media (hover: hover) {
+  .row:hover {
+    color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .row:has(:checked) + .answer > div {
+    animation: settle 420ms var(--ease-out);
+  }
+}
+@keyframes settle {
+  from {
+    translate: 0 14px;
+  }
+}
+/* On a phone the glass opens under the row you tapped. */
+@media (max-width: 899px) {
+  .list {
+    padding-right: 0;
+  }
+  /* The room the picked line rolls into. On wide screens the gap beside the glass is that room. */
+  .row {
+    padding-right: 34px;
+  }
+  .answer {
+    display: none;
+    position: static;
+    width: auto;
+    margin-block: 4px 18px;
+    padding: 96px 24px 26px;
+    border-radius: 26px;
+  }
+  .row:has(:checked) + .answer {
+    display: grid;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row, .row::before, .row > span {
+    transition: none !important;
+  }
+}

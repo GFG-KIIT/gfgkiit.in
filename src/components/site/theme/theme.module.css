@@ -1,0 +1,28 @@
+.toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--ink);
+  border-radius: 50%;
+  transition: color 180ms var(--ease-out), scale 160ms var(--ease-out);
+}
+.toggle:active {
+  scale: 0.92;
+}
+.toggle svg {
+  grid-area: 1 / 1;
+}
+.toggle svg:last-child,
+:global([data-theme="dark"]) .toggle svg:first-child {
+  display: none;
+}
+:global([data-theme="dark"]) .toggle svg:last-child {
+  display: block;
+}
+@media (hover: hover) {
+  .toggle:hover {
+    color: var(--bottle);
+  }
+}

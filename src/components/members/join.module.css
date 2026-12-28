@@ -1,0 +1,137 @@
+.join {
+  padding-block: clamp(60px, 10vh, 120px) var(--gap);
+  background: linear-gradient(180deg, var(--paper), var(--mist) 45%, var(--paper));
+}
+.grid {
+  display: grid;
+}
+/* On a phone the fields come straight after the pass, so the name is still in view above the keyboard. */
+@media (max-width: 899px) {
+  .panel {
+    display: contents;
+  }
+  .stand {
+    order: 1;
+    place-items: start;
+    margin-top: 36px;
+  }
+  .panel > :not(h2, h2 + p) {
+    order: 2;
+  }
+}
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+    gap: clamp(48px, 7vw, 130px);
+  }
+}
+.stand {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+/* A slab of bottle glass: dark where it is thick, lit from inside where the light collects at the bottom. */
+.pass {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 450px);
+  aspect-ratio: 5 / 7.2;
+  padding: 8% 8.5% 8.5%;
+  overflow: hidden;
+  border-radius: 34px;
+  color: #eef6f1;
+  background:
+    radial-gradient(120% 60% at 62% 112%, #4fae74 0%, #1c7a48 26%, transparent 62%),
+    radial-gradient(90% 50% at 12% -6%, #2a8a56 0%, transparent 60%),
+    linear-gradient(172deg, #0d5432, #06301c 46%, #0a4427);
+  box-shadow:
+    inset 0 0 0 1px rgb(200 255 224 / 0.35),
+    inset 0 2px 1px rgb(255 255 255 / 0.75),
+    inset 0 0 0 7px rgb(120 230 165 / 0.07),
+    inset 0 -3px 2px rgb(170 255 205 / 0.5),
+    inset 0 -34px 50px -30px rgb(150 255 195 / 0.45),
+    0 70px 70px -50px rgb(6 48 28 / 0.6),
+    0 24px 40px -24px rgb(6 48 28 / 0.55);
+}
+.slot {
+  align-self: center;
+  width: 19%;
+  height: 13px;
+  border-radius: 99px;
+  background: var(--mist);
+  box-shadow: inset 0 3px 4px rgb(6 40 24 / 0.6), 0 1px 0 rgb(200 255 224 / 0.6), 0 0 0 4px rgb(255 255 255 / 0.08);
+}
+.mark {
+  position: relative;
+  width: 84%;
+  margin-top: 11%;
+  aspect-ratio: 602 / 306;
+}
+.mark svg {
+  width: 100%;
+  color: #dfe7e3;
+}
+.mark canvas,
+.name canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.name {
+  position: relative;
+  margin-top: auto;
+  aspect-ratio: 2.15;
+}
+.name > span {
+  position: absolute;
+  inset: auto 0 12%;
+  font: 800 48px / 1.1 var(--font-display), sans-serif;
+  letter-spacing: -0.02em;
+  background: var(--mercury);
+  background-clip: text;
+  color: transparent;
+}
+.mark canvas {
+  inset: -3.2%;
+  width: 106.4%;
+  height: 106.4%;
+}
+/* The flat version is there until the metal has been cast. */
+.mark:has(canvas[data-ready]) svg,
+.name:has(canvas[data-ready]) > span {
+  visibility: hidden;
+}
+.domain {
+  font-size: 22px;
+  font-weight: 550;
+  line-height: 1.2;
+}
+.first {
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+  font-size: 16px;
+  color: #cfe9da;
+}
+.glare {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / 0.13) 44%, rgb(255 255 255 / 0.05) 53%, transparent 53.4%, transparent 56%, rgb(255 255 255 / 0.07) 56.4%, transparent 61%);
+}
+.panel h2 {
+  margin-bottom: 20px;
+}
+.fields {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 34px;
+}
+.note {
+  margin-block: 14px 26px;
+  color: var(--quiet);
+}

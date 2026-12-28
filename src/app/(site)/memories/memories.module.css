@@ -1,0 +1,43 @@
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4vw;
+  min-height: min(86svh, 860px, 74vw);
+  padding-top: 120px;
+  padding-bottom: 60px;
+}
+.head h1 {
+  max-width: 9ch;
+}
+.head p {
+  margin-top: 26px;
+  max-width: 30ch;
+}
+.metal {
+  height: min(58svh, 560px);
+}
+/* The floor starts where the studio ends, with no hard line between them. */
+.floor {
+  padding-block: 90px var(--gap);
+  overflow-x: clip;
+}
+.floor::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 160px;
+  background: linear-gradient(transparent, var(--paper));
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .head {
+    grid-template-columns: 1fr;
+    align-content: end;
+    min-height: 0;
+    padding-block: 110px 40px;
+  }
+  .metal {
+    height: 300px;
+  }
+}

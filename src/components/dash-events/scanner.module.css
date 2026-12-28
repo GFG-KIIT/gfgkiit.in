@@ -1,0 +1,280 @@
+/* The scanner. Made for one hand, a dark corridor and a long queue. */
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.left {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.view {
+  position: relative;
+  display: grid;
+  min-height: 300px;
+  height: min(100vw - 32px, 52dvh);
+  overflow: hidden;
+  color: #eaf0ec;
+  background: #0f1713;
+  border-radius: 24px;
+}
+.view > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.view video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+.view[data-on] video {
+  visibility: visible;
+}
+/* Four corners to aim with. */
+.view > i {
+  place-self: center;
+  width: min(62%, 260px);
+  aspect-ratio: 1;
+  --c: #fff 0 0;
+  background:
+    linear-gradient(var(--c)) 0 0 / 34px 4px, linear-gradient(var(--c)) 0 0 / 4px 34px,
+    linear-gradient(var(--c)) 100% 0 / 34px 4px, linear-gradient(var(--c)) 100% 0 / 4px 34px,
+    linear-gradient(var(--c)) 0 100% / 34px 4px, linear-gradient(var(--c)) 0 100% / 4px 34px,
+    linear-gradient(var(--c)) 100% 100% / 34px 4px, linear-gradient(var(--c)) 100% 100% / 4px 34px;
+  background-repeat: no-repeat;
+}
+.off {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  justify-items: start;
+  padding: 24px;
+}
+.off h2 {
+  font-size: 23px;
+  line-height: 1.2;
+}
+.off p {
+  max-width: 44ch;
+  color: #c3cdc7;
+}
+.off button {
+  margin-top: 8px;
+}
+.off button:focus-visible {
+  outline-color: #fff;
+}
+.checking {
+  place-self: end center;
+  margin-bottom: 16px;
+  padding: 7px 18px;
+  color: var(--ink);
+  font-weight: 550;
+  background: var(--card);
+  border-radius: 99px;
+}
+.under,
+.last {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.count {
+  color: var(--quiet);
+  font-size: 18px;
+}
+.count strong {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.last {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.last > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.byName {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.byName form {
+  display: grid;
+  gap: 7px;
+}
+.byName label {
+  font-weight: 550;
+}
+.byName input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  font-size: 18px;
+  background: var(--card);
+  border: 1px solid rgb(var(--tint) / 0.42);
+  border-radius: 14px;
+}
+.byName input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+.byName [role="status"] > p {
+  color: var(--quiet);
+}
+.byName [role="status"] > .problem {
+  color: var(--bad);
+  font-weight: 550;
+}
+.byName [role="status"]:empty {
+  margin-top: -14px;
+}
+.byName li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.byName li p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.byName li strong,
+.byName li p span {
+  display: block;
+}
+.byName li p span {
+  color: var(--quiet);
+}
+@media (min-width: 1100px) {
+  .room {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+    gap: 28px;
+  }
+  .view {
+    height: min(60dvh, 560px);
+  }
+}
+
+/* The answer. Colour, shape and words all differ, so any one of them is enough. */
+.verdict {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 32px 24px calc(28px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.35;
+  background: var(--back);
+  --back: var(--bad-fill);
+  --on: #fff;
+}
+.verdict[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.verdict:focus-visible {
+  outline: none;
+}
+.verdict > svg {
+  flex: none;
+  width: clamp(110px, 34vw, 190px);
+  height: auto;
+  stroke-width: 2.4;
+}
+.verdict h2 {
+  font-size: clamp(38px, 11vw, 84px);
+  font-weight: 550;
+  line-height: 1.02;
+}
+.verdict p {
+  max-width: 34ch;
+  margin-inline: auto;
+}
+.verdict .name {
+  max-width: 22ch;
+  margin-bottom: 4px;
+  font-size: clamp(25px, 7vw, 44px);
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.verdict[data-kind="ok"] {
+  --back: var(--fill);
+}
+.verdict[data-kind="ok"] > svg {
+  padding: 5%;
+  color: #0b4a2b;
+  background: #fff;
+  border-radius: 50%;
+  stroke-width: 3.4;
+}
+.verdict[data-kind="already"] {
+  --back: #0f1713;
+}
+.verdict[data-kind="waitlist"] {
+  color: var(--ink);
+  --back: var(--mist);
+  --on: var(--ink);
+}
+/* No answer isn't a no. White with a heavy frame, and it waits for a decision. */
+.verdict[data-kind="lost"] {
+  color: var(--ink);
+  border: 12px solid var(--bad);
+  --back: var(--card);
+  --on: var(--ink);
+}
+.verdict[data-kind="lost"] > svg {
+  color: var(--bad);
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 18px;
+}
+.choices > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  min-width: 150px;
+  padding: 10px 28px;
+  color: var(--on);
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 2px var(--on);
+}
+.verdict[data-kind="lost"] .choices > :first-child {
+  color: #fff;
+  background: var(--bad-fill);
+  box-shadow: none;
+}
+.choices > :focus-visible {
+  outline-color: var(--on);
+}

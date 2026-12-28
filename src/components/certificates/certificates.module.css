@@ -1,0 +1,95 @@
+/* Asking for a code. The metal hangs beside the question. */
+.ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 32px clamp(24px, 5vw, 90px);
+  align-items: center;
+  min-height: 100svh;
+  padding-block: 130px 90px;
+}
+.ask p {
+  margin-top: 24px;
+}
+.metal {
+  order: 1;
+  height: min(60vh, 560px);
+}
+.off {
+  max-width: 46ch;
+}
+.off a,
+.plain p a,
+.keep p a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.form {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  max-width: 520px;
+  margin-top: 40px;
+}
+.form > div {
+  width: 100%;
+}
+.form p {
+  margin-top: 0;
+}
+.form input {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 860px) {
+  .ask {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding-top: 110px;
+  }
+  .metal {
+    order: 0;
+    height: 30vh;
+  }
+}
+
+/* Taken back, unknown, or not checkable. */
+.plain > a {
+  margin-top: 34px;
+}
+.plain h1 {
+  max-width: 12ch;
+}
+.plain b,
+.real header b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.real {
+  display: grid;
+  gap: clamp(32px, 5vh, 56px);
+  max-width: 1240px;
+  padding-block: clamp(120px, 17vh, 180px) var(--gap);
+}
+.real header {
+  display: grid;
+  gap: 22px;
+}
+.real > article {
+  filter: drop-shadow(0 34px 40px rgb(12 19 16 / 0.2));
+}
+.keep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.keep p {
+  flex: 1 1 320px;
+  max-width: 62ch;
+  color: var(--quiet);
+}
+@media print {
+  .real > article {
+    filter: none;
+  }
+}

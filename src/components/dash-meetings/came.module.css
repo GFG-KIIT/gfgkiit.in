@@ -1,0 +1,63 @@
+.came {
+  display: grid;
+  gap: 12px;
+}
+.came > p {
+  color: var(--quiet);
+}
+.find {
+  position: relative;
+}
+.find svg {
+  position: absolute;
+  top: 13px;
+  left: 15px;
+  color: var(--quiet);
+  pointer-events: none;
+}
+.find input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px 8px 42px;
+  font-size: 16px;
+  background: var(--card);
+  border: 1px solid rgb(var(--tint) / 0.42);
+  border-radius: 99px;
+}
+.came ul {
+  margin-inline: -8px;
+}
+/* Beside the notes a long list scrolls by itself, and ends in the middle of a row to show there's more. */
+@container (min-width: 860px) {
+  .came ul {
+    max-height: min(416px, 60dvh);
+    overflow-y: auto;
+  }
+}
+.came li + li {
+  border-top: 1px solid var(--line);
+}
+.came label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.came li input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--bottle);
+}
+.came span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.came small {
+  display: block;
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.3;
+}

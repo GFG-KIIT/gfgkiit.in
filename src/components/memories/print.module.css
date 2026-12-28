@@ -1,0 +1,52 @@
+.print {
+  position: relative;
+  padding: clamp(8px, 0.8vw, 13px);
+  border-radius: 10px;
+  background: linear-gradient(176deg, #fff, #f6f9f7);
+  box-shadow: 0 0 0 1px rgb(var(--tint) / 0.09), 0 2px 3px rgb(12 19 16 / 0.12), 0 26px 34px -20px rgb(12 19 16 / 0.42);
+  rotate: var(--lean);
+  /* It hangs from the bead, so that's what it turns around. */
+  transform-origin: 50% 0;
+  transition: rotate 420ms var(--ease-out);
+}
+.picture {
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--mist);
+}
+.picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bead {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background:
+    radial-gradient(38% 22% at 42% 20%, #fff 55%, transparent),
+    linear-gradient(178deg, #8d9893 0%, #e9eeeb 30%, #59635e 46%, #161e1a 54%, #6f7b75 70%, #f2f6f4 92%);
+  box-shadow: 0 9px 9px -4px rgb(12 19 16 / 0.55);
+}
+.words {
+  padding: 12px 6px 4px;
+}
+.print[data-blank] .picture {
+  aspect-ratio: 3 / 2;
+  background: linear-gradient(180deg, #dce3df, #e9eeeb);
+  box-shadow: inset 0 6px 12px -6px rgb(12 19 16 / 0.28);
+}
+@media (hover: hover) {
+  :is(a, li):hover > .print {
+    rotate: 0deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print {
+    transition: none;
+  }
+}

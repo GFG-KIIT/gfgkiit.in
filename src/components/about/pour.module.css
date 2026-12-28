@@ -1,0 +1,6 @@
+.pour {
+  position: absolute;
+  pointer-events: none;
+  /* Light from above: the shadow falls straight down. */
+  filter: drop-shadow(0 20px 14px rgb(12 19 16 / 0.24));
+}

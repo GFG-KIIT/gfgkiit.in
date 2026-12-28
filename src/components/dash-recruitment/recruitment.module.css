@@ -1,0 +1,245 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Reading one application */
+.answers {
+  display: grid;
+  gap: 26px;
+}
+.answers dt {
+  font-weight: 600;
+}
+.answers dd {
+  max-width: 68ch;
+  margin-top: 6px;
+  font-size: 17px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.answers dd[data-empty] {
+  color: var(--quiet);
+}
+.answers a {
+  color: var(--bottle);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.who {
+  display: inline-flex;
+  gap: 14px;
+  align-items: center;
+}
+
+/* 1 to 5, big enough for a thumb */
+.scores {
+  min-width: 0;
+}
+.scores legend {
+  margin-bottom: 8px;
+  font-weight: 550;
+}
+.scores > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.scores label {
+  position: relative;
+  display: block;
+}
+.scores input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+.scores span {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  font-size: 19px;
+  font-weight: 600;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgb(var(--tint) / 0.42);
+}
+.scores input:checked + span {
+  background: var(--mint);
+  box-shadow: inset 0 0 0 2px var(--bottle);
+}
+.scores input:focus-visible + span {
+  outline: 3px solid var(--bottle);
+  outline-offset: 3px;
+}
+.scores i {
+  font-style: normal;
+}
+.scores p {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--quiet);
+}
+.others {
+  display: grid;
+  gap: 14px;
+}
+.others p {
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* One day of interviews, for a phone in a corridor */
+.day {
+  overflow: hidden;
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.day > li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: center;
+  padding: 10px 18px;
+  border-top: 1px solid var(--line);
+}
+.day > li:first-child {
+  border-top: 0;
+}
+.day > li[data-state="now"] {
+  background: var(--mint);
+}
+.day time {
+  align-self: start;
+  padding-top: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.day [data-state="past"] time {
+  color: var(--quiet);
+  font-weight: 450;
+}
+.day a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--tint) / 0.28);
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.day p {
+  color: var(--quiet);
+}
+.day .free {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.names a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bottle);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 480px) {
+  .day > li {
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    padding-inline: 14px;
+  }
+}
+
+/* Who hears what */
+.mails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 22px 32px;
+}
+.mails h3 {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.mails ul {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+}
+.mails li {
+  overflow-wrap: anywhere;
+}
+.mails small {
+  font-size: 15px;
+  color: var(--quiet);
+}
+.mails h3 + p {
+  margin-top: 8px;
+  color: var(--quiet);
+}
+
+/* Building a drive */
+.domains {
+  min-width: 0;
+}
+.domains legend,
+.questions > h2 {
+  font-size: 17px;
+  font-weight: 550;
+}
+.domains:has([aria-invalid="true"]) legend {
+  color: var(--bad);
+}
+.domains > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 2px 16px;
+  margin-top: 6px;
+}
+.questions {
+  display: grid;
+  gap: 14px;
+}
+.question {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.questionEnd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}

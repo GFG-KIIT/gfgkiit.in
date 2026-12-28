@@ -1,0 +1,251 @@
+/* The event form, the overview's lines and the ticket preview. The kit has the rest. */
+.groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+.groups > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.groups > section + section {
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.groups h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.warning:empty {
+  margin-top: -20px;
+}
+.quiet {
+  color: var(--quiet);
+}
+.address {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.untold summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.untold .address {
+  max-height: 12em;
+  overflow-y: auto;
+  padding-top: 8px;
+}
+/* A value that can't be changed, set where its field would be. */
+.fixed {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+}
+.fixed p:first-child {
+  font-weight: 550;
+}
+.fixed p:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+.fixed p:nth-child(3) {
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.order {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.order legend {
+  padding-bottom: 7px;
+  font-weight: 550;
+}
+.order legend span {
+  color: var(--quiet);
+  font-weight: 450;
+}
+.order ol {
+  display: grid;
+  gap: 14px;
+}
+.order ol:empty {
+  display: none;
+}
+.order li {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  background: var(--paper);
+  border-radius: 16px;
+  container-type: inline-size;
+}
+.stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+@container (min-width: 480px) {
+  .stop {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+  .stop > :last-child {
+    grid-column: 1 / -1;
+  }
+  .stop[data-days] {
+    grid-template-columns: 110px 140px minmax(0, 1fr);
+  }
+}
+.stopEnd {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.stopEnd > :last-child {
+  margin-left: auto;
+}
+
+/* The rarer things to do with one RSVP. Wide enough for them from the start, so opening it doesn't shift the columns. */
+.more {
+  min-width: 118px;
+}
+.more summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  padding-inline: 6px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  list-style: none;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more > button {
+  display: flex;
+}
+@media (min-width: 900px) and (pointer: fine) {
+  .more summary {
+    min-height: 36px;
+    font-size: 15px;
+  }
+}
+
+/* The public ticket, to look at and not to press. */
+.ticket {
+  padding: 4px 0 12px;
+}
+
+/* Things that rarely happen, at the bottom. */
+.rare {
+  display: grid;
+  gap: 4px;
+}
+.rare > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 14px;
+}
+.rare > div + div {
+  border-top: 1px solid var(--line);
+}
+.rare p {
+  flex: 1 1 260px;
+  max-width: 62ch;
+}
+.rare p span {
+  display: block;
+  color: var(--quiet);
+}
+
+/* Overview: sentences that lead somewhere. */
+.lines {
+  overflow: hidden;
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.lines li + li {
+  border-top: 1px solid var(--line);
+}
+.lines a {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 14px 18px;
+}
+.lines a:focus-visible {
+  border-radius: 16px;
+  outline-offset: -4px;
+}
+.lines strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.lines strong + span {
+  color: var(--quiet);
+}
+.lines a > span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lines a > b {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  color: var(--bottle);
+  font-weight: 550;
+}
+.linesHead {
+  margin-bottom: 12px;
+  font-size: 20px;
+  line-height: 1.25;
+}
+@media (min-width: 900px) {
+  .lines a {
+    padding-inline: 24px;
+  }
+}
+@media (hover: hover) {
+  .lines a:hover {
+    background: rgb(var(--tint) / 0.025);
+  }
+}
+/* On a phone the row itself is the button, so only the arrow stays. */
+@media (max-width: 599px) {
+  .lines a > b > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.paragraphs {
+  display: grid;
+  gap: 8px;
+}
+.download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bottle);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

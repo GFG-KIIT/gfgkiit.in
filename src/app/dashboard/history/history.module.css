@@ -1,0 +1,48 @@
+.paper {
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.day {
+  padding: 20px 18px 14px;
+}
+.day + .day {
+  border-top: 1px solid var(--line);
+}
+.day h2 {
+  margin-bottom: 8px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.day li {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+.day time {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.day strong {
+  font-weight: 600;
+}
+.day a {
+  color: var(--bottle);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 900px) {
+  .day {
+    padding: 22px 26px 16px;
+  }
+}
+@media (pointer: coarse) {
+  .day a {
+    display: inline-block;
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+}

@@ -1,0 +1,144 @@
+.stage:focus {
+  outline: none;
+}
+.short {
+  display: grid;
+  gap: 20px;
+  max-width: 460px;
+}
+.short.short :is(p) {
+  max-width: none;
+}
+.pick {
+  display: grid;
+  gap: 14px;
+}
+.pick > div:first-child:not(.people) {
+  max-width: 460px;
+}
+.people {
+  max-height: min(460px, 60dvh);
+  overflow-y: auto;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.people > p {
+  padding: 18px;
+  color: var(--quiet);
+}
+.people label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  min-height: 60px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+.people label + label {
+  border-top: 1px solid var(--line);
+}
+.people label:has(:checked) {
+  background: var(--mint);
+}
+.people label[data-off] {
+  cursor: default;
+}
+.people label[data-off] > span:first-of-type {
+  color: var(--quiet);
+}
+.people input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--bottle);
+}
+.people label > span:first-of-type {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.people strong {
+  display: block;
+  font-weight: 600;
+}
+.people strong + span {
+  color: var(--quiet);
+}
+.people label:has(:checked) strong + span {
+  color: var(--ink);
+}
+.review {
+  display: grid;
+  gap: 16px;
+}
+.review > div {
+  display: grid;
+  gap: 4px 20px;
+}
+.review > div + div {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.review dt {
+  color: var(--quiet);
+}
+.review dd {
+  overflow-wrap: anywhere;
+}
+.review dd span {
+  color: var(--quiet);
+}
+.names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 6px 20px;
+}
+.names span {
+  display: block;
+}
+@media (min-width: 900px) {
+  .review > div {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  align-items: center;
+}
+.next {
+  display: grid;
+  gap: 16px;
+  max-width: 68ch;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.next li {
+  padding-left: 6px;
+}
+.next strong {
+  font-weight: 600;
+}
+.next p,
+.facts li {
+  color: var(--quiet);
+}
+.facts {
+  display: grid;
+  gap: 8px;
+  max-width: 68ch;
+  padding-left: 20px;
+  list-style: disc;
+}
+.leave {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  color: #f1f7f3;
+  font-weight: 550;
+  background: var(--fill);
+  border-radius: 99px;
+}

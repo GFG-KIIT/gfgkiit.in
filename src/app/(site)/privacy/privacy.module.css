@@ -1,0 +1,179 @@
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px clamp(24px, 5vw, 90px);
+  min-height: 88svh;
+  padding-block: 140px 72px;
+}
+.top h1 + p {
+  margin-top: 28px;
+}
+.changed {
+  max-width: 52ch;
+  margin-top: 18px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+.metal {
+  height: min(60vh, 580px);
+}
+
+/* ---- what we keep ---- */
+.kept {
+  padding-block: var(--gap);
+  border-radius: 48px 48px 0 0;
+}
+.kept h2 {
+  max-width: 17ch;
+}
+.off {
+  margin-top: 24px;
+}
+.kept ul {
+  margin-top: 56px;
+}
+.kept li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 12px clamp(24px, 4vw, 64px);
+  align-items: start;
+  padding-block: 34px;
+  border-top: 1px solid var(--line);
+}
+.drop {
+  display: grid;
+  place-items: center;
+  height: 104px;
+}
+/* Polished metal, lit from above and a little to the left like everything else. */
+.drop i {
+  display: block;
+  border-radius: 50%;
+  background:
+    radial-gradient(38% 22% at 42% 20%, #fff 55%, transparent),
+    linear-gradient(178deg, #8d9893 0%, #e9eeeb 30%, #59635e 46%, #161e1a 54%, #6f7b75 70%, #f2f6f4 92%);
+  box-shadow: 0 12px 12px -8px rgb(12 19 16 / 0.45);
+}
+.kept h3 {
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.until {
+  margin-top: 6px;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(27px, 2.7vw, 44px);
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.words {
+  display: grid;
+  gap: 12px;
+  max-width: 62ch;
+}
+.words p + p {
+  color: var(--quiet);
+}
+.words b,
+.small b {
+  color: var(--ink);
+  font-weight: 550;
+}
+.small {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px clamp(24px, 5vw, 80px);
+  padding-top: 34px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+}
+.small p {
+  max-width: 58ch;
+}
+
+/* ---- who handles it ---- */
+.helpers {
+  padding-block: var(--gap);
+}
+.helpers h2 + p {
+  margin-top: 22px;
+  color: var(--quiet);
+}
+.helpers dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 40px clamp(24px, 4vw, 64px);
+  margin-top: 56px;
+}
+.helpers dt {
+  font-family: var(--font-display), sans-serif;
+  letter-spacing: -0.02em;
+}
+.helpers dd {
+  max-width: 38ch;
+  margin-top: 10px;
+  color: var(--quiet);
+}
+
+/* ---- take it back ---- */
+.back {
+  padding-block: var(--gap);
+}
+.ways {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1.15fr;
+  gap: 44px clamp(28px, 5vw, 80px);
+  margin-top: 48px;
+}
+.ways > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 14px;
+}
+.ways p {
+  max-width: 44ch;
+}
+.ways p + a {
+  margin-top: 8px;
+}
+.ways p a {
+  color: var(--bottle);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 899px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 116px;
+  }
+  .metal {
+    height: 38svh;
+  }
+  .kept {
+    border-radius: 32px 32px 0 0;
+  }
+  .kept li {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 14px 18px;
+    padding-block: 28px;
+  }
+  .drop {
+    height: 84px;
+  }
+  .drop i {
+    scale: 0.8;
+  }
+  .words {
+    grid-column: 1 / -1;
+  }
+  .small,
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

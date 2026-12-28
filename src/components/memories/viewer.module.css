@@ -1,0 +1,125 @@
+.dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  color: var(--ink);
+  background: none;
+  overflow: hidden;
+}
+.dialog::backdrop {
+  background: var(--paper);
+}
+:root:has(.dialog[open]) {
+  overflow: hidden;
+}
+.room {
+  display: grid;
+  grid-template: "words stage" 1fr "controls stage" auto / minmax(250px, 23vw) minmax(0, 1fr);
+  gap: 32px clamp(28px, 4vw, 72px);
+  height: 100%;
+  padding: clamp(18px, 3.4vw, 52px);
+}
+.words {
+  grid-area: words;
+  align-self: end;
+  display: grid;
+  gap: 18px;
+}
+.words h2 {
+  font-size: clamp(30px, 3vw, 50px);
+}
+.words p {
+  color: var(--quiet);
+}
+.stage {
+  grid-area: stage;
+  position: relative;
+  container-type: size;
+  display: grid;
+}
+/* As large as the room allows, whatever its proportions. */
+.frame {
+  position: relative;
+  grid-area: 1 / 1;
+  place-self: center;
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--mist);
+  transform-origin: 0 0;
+}
+.under {
+  grid-area: 1 / 1;
+  display: grid;
+}
+.under .frame {
+  opacity: 0;
+}
+.controls {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.controls span {
+  margin-inline: 8px auto;
+  white-space: nowrap;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  height: 48px;
+  border-radius: 99px;
+  background: var(--sheet);
+  box-shadow: var(--lift);
+  transition: transform 160ms var(--ease-out), background 180ms var(--ease-out);
+}
+.controls button:active {
+  transform: scale(0.97);
+}
+.controls .close {
+  padding-inline: 20px;
+  font-weight: 550;
+}
+@media (hover: hover) {
+  .controls button:hover {
+    background: var(--mint);
+  }
+}
+
+@media (max-width: 900px), (orientation: portrait) {
+  .room {
+    grid-template: "stage" minmax(0, 1fr) "words" auto "controls" auto / minmax(0, 1fr);
+    gap: 22px;
+  }
+  .words {
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog::backdrop {
+    animation: arrive 420ms var(--ease-out);
+  }
+  .words, .controls {
+    transition: opacity 200ms var(--ease-out);
+  }
+  .dialog::backdrop {
+    transition: opacity 420ms var(--ease-out);
+  }
+  .dialog[data-closing]::backdrop {
+    opacity: 0;
+  }
+  .dialog[data-closing] :is(.words, .controls, .under) {
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,188 @@
+/* Pearl paper in a frame of polished metal. Sizes are shares of the sheet's own width, so the screen and the A4 page match. */
+.frame {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.paper {
+  --u: 1cqw;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  gap: 0 calc(var(--u) * 4);
+  aspect-ratio: 297 / 210;
+  padding: calc(var(--u) * 5.4) calc(var(--u) * 6);
+  overflow: hidden;
+  border: calc(var(--u) * 1.05) solid transparent;
+  border-radius: calc(var(--u) * 2.6);
+  background:
+    radial-gradient(90% 120% at 12% 0%, #fff 30%, #f3f7f5 62%, #dfe7e3) padding-box,
+    linear-gradient(168deg, #59635e, #eef2f0 9%, #aab4ae 16%, #2c3530 25%, #18201c 29%, #7d8983 38%, #f6f9f7 47%, #8a958f 56%, #303a35 66%, #dfe6e2 78%, #6d7872 88%, #202824 100%) border-box;
+  box-shadow: inset 0 0 0 1px rgb(var(--tint) / 0.2);
+}
+.from {
+  grid-area: 1 / 1;
+  font-size: calc(var(--u) * 1.6);
+  line-height: 1.35;
+}
+.from b {
+  display: block;
+  margin-bottom: calc(var(--u) * 0.5);
+  font-family: var(--font-display), sans-serif;
+  font-size: calc(var(--u) * 2.5);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.from span {
+  color: var(--quiet);
+}
+.mark {
+  position: absolute;
+  top: calc(var(--u) * 5.4);
+  right: calc(var(--u) * 6);
+  width: calc(var(--u) * 35);
+  height: auto;
+  filter: drop-shadow(0 calc(var(--u) * 1.4) calc(var(--u) * 1.5) rgb(12 19 16 / 0.28));
+}
+.words {
+  position: relative;
+  grid-area: 2 / 1 / auto / span 2;
+  align-self: end;
+  padding-bottom: calc(var(--u) * 4.2);
+}
+.name {
+  max-width: 100%;
+  font-family: var(--font-display), sans-serif;
+  font-size: calc(var(--u) * 8);
+  font-weight: 450;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.name[data-step="1"] { font-size: calc(var(--u) * 6.3); }
+.name[data-step="2"] { font-size: calc(var(--u) * 4.7); }
+.name[data-step="3"] { font-size: calc(var(--u) * 3.7); }
+.did {
+  margin-top: calc(var(--u) * 1.8);
+  color: var(--quiet);
+  font-size: calc(var(--u) * 2.1);
+  line-height: 1.3;
+}
+.event {
+  margin-top: calc(var(--u) * 0.5);
+  color: var(--bottle);
+  font-family: var(--font-display), sans-serif;
+  font-size: calc(var(--u) * 3.7);
+  font-weight: 450;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.event[data-long] {
+  font-size: calc(var(--u) * 2.7);
+}
+.when {
+  margin-top: calc(var(--u) * 0.6);
+  font-size: calc(var(--u) * 2.1);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.proof {
+  grid-area: 3 / 1;
+  align-self: end;
+  display: grid;
+  gap: calc(var(--u) * 0.5);
+  padding-top: calc(var(--u) * 1.5);
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: calc(var(--u) * 1.42);
+  line-height: 1.4;
+}
+.proof b {
+  color: var(--ink);
+  font-weight: 550;
+}
+.code {
+  margin-left: 0.35em;
+  white-space: nowrap;
+}
+.qr {
+  grid-area: 3 / 2;
+  align-self: end;
+  width: calc(var(--u) * 11);
+  background: var(--card);
+  border-radius: calc(var(--u) * 1);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* On a phone the same sheet stands up, and the words keep a size you can read. */
+@container (max-width: 699px) {
+  .paper {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 0;
+    aspect-ratio: auto;
+    padding: 24px 22px 22px;
+    border-width: 7px;
+    border-radius: 26px;
+  }
+  .mark {
+    position: relative;
+    top: auto;
+    right: auto;
+    order: -1;
+    width: min(66%, 260px);
+  }
+  .from {
+    grid-area: auto;
+    margin-top: 24px;
+    font-size: 15px;
+  }
+  .from b {
+    margin-bottom: 2px;
+    font-size: 19px;
+  }
+  .words {
+    grid-area: auto;
+    padding-block: 44px 34px;
+  }
+  .name { font-size: clamp(34px, 12.5cqw, 64px); }
+  .name[data-step="1"] { font-size: clamp(30px, 10cqw, 54px); }
+  .name[data-step="2"] { font-size: clamp(26px, 8.4cqw, 44px); }
+  .name[data-step="3"] { font-size: clamp(22px, 6.8cqw, 36px); }
+  .did {
+    margin-top: 14px;
+    font-size: 17px;
+  }
+  .event,
+  .event[data-long] {
+    margin-top: 4px;
+    font-size: clamp(23px, 7cqw, 36px);
+  }
+  .when {
+    margin-top: 8px;
+    font-size: 17px;
+  }
+  .proof {
+    grid-area: auto;
+    gap: 10px;
+    padding-top: 18px;
+    font-size: 15px;
+  }
+  .code {
+    display: block;
+    margin-left: 0;
+    font-size: 17px;
+  }
+  .qr {
+    grid-area: auto;
+    justify-self: start;
+    width: 116px;
+    margin-top: 18px;
+    border-radius: 12px;
+  }
+}

@@ -1,0 +1,57 @@
+/* Hidden until the inline script says otherwise: no script, no loader. */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  overflow: hidden;
+  background: radial-gradient(circle farthest-corner at 50% 45%, #fff, #ecf2ef);
+}
+:global([data-theme="dark"]) .screen {
+  background: radial-gradient(circle farthest-corner at 50% 45%, #151d19, #0c120f);
+}
+/* The fade is the last word: it runs off the main thread, so even a frozen page gets shown. */
+.screen[data-state] { display: block; animation: bail 240ms linear 3.2s forwards; }
+@keyframes bail { to { opacity: 0; } }
+.screen[data-state="done"] { display: none; }
+/* From here the only white left is the canvas's own, which it is about to open. */
+.screen[data-opening] { background: none; pointer-events: none; }
+.screen[data-state="leave"] { opacity: 0; pointer-events: none; transition: opacity 200ms linear; }
+
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.name {
+  position: absolute;
+  inset: auto 0 max(6vh, 40px);
+  text-align: center;
+  font-family: var(--font-display), sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.screen[data-opening] .name { opacity: 0; transition: opacity 180ms linear; }
+
+.plain {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  display: none;
+  width: min(62vw, 620px);
+  translate: -50% -50%;
+  overflow: visible;
+}
+@media (orientation: portrait) {
+  .plain { width: min(78vw, 620px); }
+}
+/* No WebGL: the same mark, drawn and swelling into place. */
+.screen[data-state="plain"] .plain { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .screen[data-state="plain"] .plain { animation: swell 620ms var(--ease-out) both; }
+}
+@keyframes swell {
+  from { opacity: 0; scale: 0.8; }
+}
+@media print {
+  .screen[data-state] { display: none; }
+}

@@ -1,0 +1,20 @@
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 34px;
+}
+.code {
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+.code a {
+  display: inline-block;
+  padding-block: 10px;
+  color: var(--bottle);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.code b {
+  font-weight: 550;
+}
