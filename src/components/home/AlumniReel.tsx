@@ -17,6 +17,15 @@ export function AlumniReel({ head, children }: { head: ReactNode; children: Reac
   const step = useRef<(by: 1 | -1) => void>(() => {});
   const [end, setEnd] = useState<"start" | "end" | null>("start");
 
+  // The company names further down never stop, but nobody needs them to run while they're off the screen.
+  useEffect(() => {
+    const names = reel.current!.closest("section")?.querySelector<HTMLElement>("[data-names]");
+    if (!names) return;
+    const eye = new IntersectionObserver(([e]) => names.toggleAttribute("data-away", !e.isIntersecting), { rootMargin: "200px" });
+    eye.observe(names.parentElement!);
+    return () => eye.disconnect();
+  }, []);
+
   useEffect(() => {
     const el = reel.current!;
     const list = el.firstElementChild as HTMLElement;

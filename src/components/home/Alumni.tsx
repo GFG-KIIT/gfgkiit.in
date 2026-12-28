@@ -95,7 +95,7 @@ export async function Alumni() {
       {companies.length > 0 && <div className={styles.band}>
         <h3 className="t-item wrap">Where people from the chapter work</h3>
         <div className={styles.lamp}>
-          <div className={styles.track}>
+          <div className={styles.track} data-names="">
             <Logos companies={companies} />
             <Logos companies={companies} copy />
           </div>
