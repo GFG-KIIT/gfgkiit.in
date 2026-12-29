@@ -1,0 +1,32 @@
+/* The film lies over the still and is larger than it by as much as WIDE in scripts/stills.mjs, so the metal lands on exactly the same spot. */
+.film {
+  display: none;
+}
+:global(html[data-lite]) .film {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.film canvas {
+  position: absolute;
+  inset: -17%;
+  width: 134%;
+  height: 134%;
+  object-fit: contain;
+}
+:global(html[data-lite] [data-metal]):has(> .film[data-on]) {
+  background: none;
+}
+/* Metal is never quite still. The phone's screen does this by itself. */
+@media (prefers-reduced-motion: no-preference) {
+  .film[data-on] {
+    animation: float 5.2s ease-in-out infinite alternate;
+  }
+  .film[data-away] {
+    animation: none;
+  }
+}
+@keyframes float {
+  from { transform: translateY(5px) rotate(-1.1deg); }
+  to { transform: translateY(-7px) rotate(1.3deg) scale(1.015); }
+}

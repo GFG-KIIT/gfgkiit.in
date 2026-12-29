@@ -243,7 +243,8 @@
   margin-top: 8px;
 }
 .index .metal {
-  position: static;
+  position: relative;
+  top: 0;
 }
 .drives {
   display: grid;
@@ -282,7 +283,8 @@
   }
   /* The metal comes first and stays in sight while you pick, then scrolls away with the page. */
   .desk .metal {
-    position: static;
+    position: relative;
+    top: 0;
     order: -1;
     height: 230px;
   }

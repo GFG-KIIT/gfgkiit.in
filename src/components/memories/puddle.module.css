@@ -32,7 +32,29 @@
 [data-pool]:has(:focus-visible) .rim {
   background: var(--fill);
 }
-/* Phones: the same goes for the pools. The rim keeps its light, and the two blurs around it go. */
+/* Phones: working out a shadow round a shape like this is slow, so it is a soft oval painted under the pool. The pool lands and spreads as it comes up the page. */
 :global(html[data-lite]) .puddle {
   filter: none;
+}
+:global(html[data-lite]) .puddle::before {
+  content: "";
+  position: absolute;
+  inset: auto 3% -12%;
+  height: 30%;
+  background: radial-gradient(closest-side, rgb(12 19 16 / 0.42), transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :global(html[data-lite]) .puddle[data-near] {
+      animation: spread linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 52%;
+    }
+  }
+}
+@keyframes spread {
+  0% { transform: translateY(26px) scale(0.8, 0.92) rotate(-2.4deg); }
+  52% { transform: translateY(0) scale(1.035, 0.965) rotate(0.8deg); }
+  78% { transform: scale(0.988, 1.012) rotate(-0.3deg); }
+  100% { transform: none; }
 }

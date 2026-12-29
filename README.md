@@ -61,6 +61,8 @@ BASE=http://localhost:3000 node scripts/first.mjs /          # how soon a page s
 BASE=http://localhost:3000 node scripts/check-flows.mjs  # joins, books, cancels, scans, certifies and leaves, in a real browser
 ```
 
+After changing a metal shape, a domain or the history figure, film them again for phones: `node scripts/stills.mjs` (a name such as `film-mark`, `wheel` or `story` films only that; several can run side by side).
+
 `SITE_LIVE=1` opens the site to search engines. Until then every page asks them to stay out.
 
 Fonts, logos and photos that came from somewhere else are listed in [THIRD_PARTY.md](THIRD_PARTY.md).

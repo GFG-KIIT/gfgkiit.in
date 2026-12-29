@@ -274,7 +274,7 @@
   }
 }
 
-/* Phones: six photographs of the figure, one fading into the next. Fading is the one thing a phone's screen does for free. */
+/* Phones: the figure as a film, over photographs of it that show until the film is there. */
 .photos {
   display: none;
 }
@@ -286,6 +286,16 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+.photos canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.photos[data-on] img {
+  visibility: hidden;
 }
 .photos img {
   position: absolute;

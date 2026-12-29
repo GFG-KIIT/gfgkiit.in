@@ -199,8 +199,8 @@
 /* The tear happens as the ticket comes up the page, wherever the browser can tie it to the scroll. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    /* Not on phones: under a shadow like this one, every step of the tear repaints the whole ticket. There it is simply torn. */
-    :global(html:not([data-lite])) .torn .stub {
+    /* On a phone, only the tickets about to be seen: see Near.tsx. */
+    :global(html:not([data-lite])) .torn .stub, .torn[data-near] .stub {
       animation: come-away linear both;
       animation-timeline: view();
       animation-range: entry 90% cover 44%;

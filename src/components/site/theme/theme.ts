@@ -6,10 +6,15 @@ export const isDark = () => document.documentElement.dataset.theme === "dark";
 
 /**
  * Runs inline in <head>, before anything is painted, so a light page never flashes dark. Turned into a string: it can't use anything from outside itself.
- * It also marks phones and tablets as data-lite: they get the still metal and nothing that runs while they scroll. See src/lib/lite.ts.
+ * It also marks phones and tablets as data-lite: they get the metal on film and no scroll library. See src/lib/lite.ts.
  */
 export function wake() {
-  if (matchMedia("(pointer: coarse), (max-width: 800px)").matches) document.documentElement.dataset.lite = "";
+  if (matchMedia("(pointer: coarse), (max-width: 800px)").matches) {
+    document.documentElement.dataset.lite = "";
+    // It can play films, and nobody asked it to save data or keep still.
+    const { connection } = navigator as { connection?: { saveData?: boolean } };
+    if (!connection?.saveData && "transferControlToOffscreen" in HTMLCanvasElement.prototype && "Worker" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.film = "";
+  }
   if (/(?:^|; )theme=light(?:;|$)/.test(document.cookie)) delete document.documentElement.dataset.theme;
 }
 

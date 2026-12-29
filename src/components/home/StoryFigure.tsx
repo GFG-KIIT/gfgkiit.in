@@ -16,19 +16,34 @@ import now from "@/components/metal/stills/story-now.webp";
 /** What a phone shows: the same figures, photographed by scripts/stills.mjs. The live one runs eight filters over half the screen. */
 const photos: Record<string, typeof now> = { "2020": y2020, "2021": y2021, "2022": y2022, "2023": y2023, "2024": y2024 };
 
+/** The years scripts/stills.mjs filmed. */
+const FILMED = "2020,2021,2022,2023,2024,Now";
 const figure = (year: string) => figures[year] ?? figures.Now;
 /** power3.inOut */
 const pour = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
 export function StoryFigure({ years }: { years: string[] }) {
   const ref = useRef<SVGSVGElement>(null);
+  const reel = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const key = years.join();
 
   useEffect(() => {
     if (!isLite()) return;
     const items = [...ref.current!.closest("[data-history]")!.querySelectorAll("li")];
-    return watchPassed(items, 0.8, (n) => setAt(Math.max(0, n - 1)));
+    let gone = false;
+    let film: { go: (to: number) => void; close: () => void } | null = null;
+    let year = 0, per = 0;
+    // The drops run from one year's figure to the next. Until the film is here, or if the years have changed since it was made, one photograph fades into another.
+    const show = () => { if (film) film.go(year * per); else setAt(year); };
+    if (key === FILMED) Promise.all([import("@/components/metal/film/open"), import("@/components/metal/films")]).then(([{ openFilm }, { storyFilms, PER }]) => {
+      if (gone) return;
+      per = PER;
+      film = openFilm(reel.current!, { parts: storyFilms, per, width: 700, height: 758, speed: { pace: 9, chase: 1.5 } });
+      show();
+    });
+    const stop = watchPassed(items, 0.8, (n) => { year = Math.max(0, n - 1); show(); });
+    return () => { gone = true; stop(); film?.close(); };
   }, [key]);
 
   useEffect(() => onDesktop(({ gsap, ScrollTrigger }) => {
@@ -64,7 +79,7 @@ export function StoryFigure({ years }: { years: string[] }) {
 
   return (
     <>
-    <div className={styles.photos} aria-hidden="true">
+    <div ref={reel} className={styles.photos} aria-hidden="true">
       {years.map((year, i) => (
         // eslint-disable-next-line @next/next/no-img-element -- already the right size, and never fetched on a computer
         <img key={year} src={(photos[year] ?? now).src} width={810} height={878} alt="" loading="lazy" decoding="async" data-on={i === at || undefined} />

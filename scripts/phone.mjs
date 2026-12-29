@@ -41,11 +41,15 @@ async function run(route) {
     if (process.env.BARE) await p.route((u) => u.pathname === route, async (x) => { const r = await x.fetch(); await x.fulfill({ response: r, body: (await r.text()).replace(/<script[\s\S]*?<\/script>/g, "").replace("<html ", '<html data-lite="" ') }); });
     await p.goto(base + route, { waitUntil: "load" });
   }
+  // CSS="..." tries a change without building it. FROM=12000 TO=18000 looks at one stretch only.
+  if (process.env.CSS) await p.addStyleTag({ content: process.env.CSS });
   await p.waitForTimeout(6000);
+  if (process.env.FROM) { await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), Number(process.env.FROM)); await p.waitForTimeout(1500); }
   const load = await p.evaluate(() => ({ block: Math.round(window.__long.reduce((s, [, d]) => s + Math.max(0, d - 50), 0)), shift: +window.__shift.toFixed(3), tall: document.documentElement.scrollHeight }));
   // Where every section starts, watched on every frame. It should never change while someone is scrolling.
   await p.evaluate(() => {
-    const parts = [...document.querySelectorAll("main > *, main section, main h2")];
+    const held = (e) => { for (let n = e; n; n = n.parentElement) if (getComputedStyle(n).position === "sticky") return true; };
+    const parts = [...document.querySelectorAll("main > *, main section, main h2")].filter((e) => !held(e));
     const where = () => parts.map((e) => { let y = 0; for (let n = e; n; n = n.offsetParent) y += n.offsetTop; return y; });
     window.__long = []; window.__jump = []; window.__shift = 0; window.__calls = 0;
     const real = window.scrollTo; window.scrollTo = (...a) => { window.__calls += 1; return real.apply(window, a); };
@@ -54,7 +58,7 @@ async function run(route) {
   const events = []; cdp.on("Tracing.dataCollected", (d) => events.push(...d.value));
   await cdp.send("Tracing.start", { transferMode: "ReportEvents", traceConfig: { includedCategories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "disabled-by-default-devtools.timeline.frame", "cc,benchmark", "blink.user_timing", "toplevel"], recordMode: "recordAsMuchAsPossible" } });
   const spots = []; await p.evaluate(() => performance.mark("thumb-down")); const t0 = Date.now(); let y = -9, stuck = 0;
-  for (let i = 0; i < 60 && stuck < 2; i++) {
+  for (let i = 0; i < 60 && stuck < 2 && !(process.env.TO && (spots.at(-1)?.[1] ?? 0) > Number(process.env.TO)); i++) {
     await flick(cdp);
     const now = await p.evaluate(() => scrollY); spots.push([(Date.now() - t0) / 1000, Math.round(now)]); stuck = Math.abs(now - y) < 2 ? stuck + 1 : 0; y = now;
   }
@@ -90,10 +94,16 @@ async function run(route) {
     const first = from, at = {};
     for (const e of drops) { const t = (e.ts - first) / 1e6, s = spots.find((x) => x[0] >= t)?.[1] ?? reached; at[s] = (at[s] ?? 0) + 1; }
     console.log("  frames lost near:", JSON.stringify(at));
+    // What was going on in the 40 ms before each lost frame.
+    if (process.env.WHY) for (const e of drops) { const near = events.filter((x) => x.ph === "X" && x.dur > 4000 && x.ts < e.ts + 17000 && x.ts + x.dur > e.ts - 25000).sort((a, c) => c.dur - a.dur).slice(0, 7).map((x) => `${x.name}${x.tid === main.tid ? "*" : ""} ${(x.dur / 1000).toFixed(0)}`); const f = e.args?.chrome_frame_reporter ?? e.args?.frame_reporter; console.log(`  lost at ${((e.ts - first) / 1e6).toFixed(3)}s ${f.scroll_state ?? ""} ${f.reason ?? ""}: ${near.join(", ")}`); }
+    // Which stretch of the page costs what: main-thread milliseconds, and how many times it was painted again.
+    const cost = {}; for (const e of events) if (e.ph === "X" && main && e.tid === main.tid && e.pid === main.pid && /^(Layerize|Paint|PrePaint|UpdateLayoutTree|FunctionCall|Commit)$/.test(e.name) && e.ts > first) { const t = (e.ts - first) / 1e6, k = Math.round((spots.find((x) => x[0] >= t)?.[1] ?? reached) / 1000); cost[k] ??= {}; cost[k][e.name] = (cost[k][e.name] ?? 0) + e.dur / 1000; }
+    for (const [k, v] of Object.entries(cost)) console.log(`  at ${k}000 px:`, Object.entries(v).map(([n, d]) => `${n} ${d.toFixed(0)}`).join(", "));
+    console.log("  slowest on the graphics side:", events.filter((e) => /GPUTask|RasterTask/.test(e.name) && e.dur > 12000 && e.ts > first).map((e) => { const t = (e.ts - first) / 1e6; return `${e.name} ${(e.dur / 1000).toFixed(0)}ms at ${spots.find((x) => x[0] >= t)?.[1] ?? "end"}`; }).join(", "));
     const raster = events.filter((e) => /RasterTask|ImageDecodeTask|Decode Image|GPUTask/.test(e.name) && e.ph === "X").reduce((o, e) => { o[e.name] = [(o[e.name]?.[0] ?? 0) + 1, (o[e.name]?.[1] ?? 0) + e.dur / 1000, Math.max(o[e.name]?.[2] ?? 0, e.dur / 1000)]; return o; }, {});
     console.log("  off the main thread:", Object.entries(raster).map(([k, v]) => `${k} ${v[0]}x ${v[1].toFixed(0)}ms worst ${v[2].toFixed(1)}`).join(", "));
   }
-  const out = { route, reached: Math.round(reached), seconds: +seconds.toFixed(1), script: on(["FunctionCall", "EvaluateScript", "FireAnimationFrame", "TimerFire"]), style: on(["UpdateLayoutTree"]), layout: on(["Layout"]), paint: on(["Paint", "PrePaint", "Layerize", "Commit"]), busy: on(["ThreadControllerImpl::RunTask"]), frames: frames.length, dropped, janky: frames.filter((f) => f.affects_smoothness && /DROPPED/.test(f.state)).length, raf: count("FireAnimationFrame"), layouts: count("Layout"), paints: count("Paint"), ...after, load, kb: Math.round(bytes / 1024), errors };
+  const out = { route, reached: Math.round(reached), seconds: +seconds.toFixed(1), script: on(["FunctionCall", "EvaluateScript", "FireAnimationFrame", "TimerFire"]), style: on(["UpdateLayoutTree"]), layout: on(["Layout"]), paint: on(["Paint", "PrePaint", "Layerize", "Commit"]), busy: on(["ThreadControllerImpl::RunTask"]), frames: frames.length, dropped, rolling: frames.filter((f) => f.scroll_state && f.scroll_state !== "SCROLL_NONE").length, moving: frames.filter((f) => /DROPPED/.test(f.state) && f.affects_smoothness && f.scroll_state && f.scroll_state !== "SCROLL_NONE").length, janky: frames.filter((f) => f.affects_smoothness && /DROPPED/.test(f.state)).length, raf: count("FireAnimationFrame"), layouts: count("Layout"), paints: count("Paint"), ...after, load, kb: Math.round(bytes / 1024), errors };
   for (const k of ["script", "style", "layout", "paint", "busy"]) out[k] = Math.round(out[k] * 10) / 10;
   await context.close();
   return out;
@@ -102,7 +112,7 @@ let bad = false;
 for (const r of routes) {
   const o = await run(r); bad ||= o.moved > 1 || o.errors.length > 0;
   if (process.env.JSON) console.log(JSON.stringify(o));
-  else console.log(`${o.route}  cpu/${slow}  ${o.seconds}s, reached ${o.reached} px\n  per second of scrolling: script ${o.script} ms, style ${o.style}, layout ${o.layout}, paint ${o.paint}, main thread busy ${o.busy} (${(o.busy / 60).toFixed(1)} ms of the 16.7 each frame has)\n  frames ${o.frames}, dropped ${o.dropped}, dropped and visible ${o.janky}, script frames ${o.raf}, layouts ${o.layouts}, paints ${o.paints}, long tasks ${o.long} (worst ${o.longest} ms)\n  sections moved ${o.moved} px ${o.who}, shift ${o.shift}, scrollTo calls ${o.calls}\n  loading: blocked ${o.load.block} ms, shift ${o.load.shift}, page ${o.load.tall} px, ${o.kb} kB ${o.errors.join(" | ")}`);
+  else console.log(`${o.route}  cpu/${slow}  ${o.seconds}s, reached ${o.reached} px\n  per second of scrolling: script ${o.script} ms, style ${o.style}, layout ${o.layout}, paint ${o.paint}, main thread busy ${o.busy} (${(o.busy / 60).toFixed(1)} ms of the 16.7 each frame has)\n  frames ${o.frames}, dropped ${o.dropped}, lost while the page moved ${o.moving} of ${o.rolling}, lost at any visible moment ${o.janky}, script frames ${o.raf}, layouts ${o.layouts}, paints ${o.paints}, long tasks ${o.long} (worst ${o.longest} ms)\n  sections moved ${o.moved} px ${o.who}, shift ${o.shift}, scrollTo calls ${o.calls}\n  loading: blocked ${o.load.block} ms, shift ${o.load.shift}, page ${o.load.tall} px, ${o.kb} kB ${o.errors.join(" | ")}`);
 }
 await b.close();
 process.exitCode = bad ? 1 : 0;

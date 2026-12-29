@@ -39,8 +39,9 @@
 .hand {
   filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
 }
-/* On a phone nothing follows the finger: each new stop sends the hands there once. */
+/* For phones that can't tie the hands to the scroll: each new stop sends them there once. */
 :global(html[data-lite]) .turns {
+  will-change: auto;
   transition: transform 520ms var(--ease-pour);
 }
 :global(html[data-lite]) .hand {

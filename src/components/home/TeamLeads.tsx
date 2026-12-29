@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { isLite } from "@/lib/lite";
+import { calm } from "@/lib/scrub";
 import { Cast } from "@/components/members/Cast";
 import styles from "./team.module.css";
 
@@ -12,6 +14,19 @@ const reach = (i: number, on: number | null) => (on === null || Math.abs(i - on)
 
 export function TeamLeads({ leads }: { leads: Lead[] }) {
   const [on, setOn] = useState<number | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+
+  // No hover on touch, so the row crossing the middle of the screen gets the swell.
+  useEffect(() => {
+    if (!isLite() || calm()) return;
+    const rows = [...list.current!.children];
+    const eye = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const i = rows.indexOf(e.target);
+      setOn((was) => (e.isIntersecting ? i : was === i ? null : was));
+    }), { rootMargin: "-50% 0px -50% 0px" });
+    rows.forEach((r) => eye.observe(r));
+    return () => eye.disconnect();
+  }, [leads.length]);
 
   const beads = (kind: string, face: boolean) => (
     <div className={kind}>
@@ -36,7 +51,7 @@ export function TeamLeads({ leads }: { leads: Lead[] }) {
           </filter>
         </svg>
       </div>
-      <ul className={styles.rows}>
+      <ul ref={list} className={styles.rows}>
         {leads.map((l, i) => (
           <li key={i} data-on={i === on || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && setOn(i)}>
             <span className={styles.domain}>{l.domain}</span>

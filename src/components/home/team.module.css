@@ -405,24 +405,62 @@
 }
 
 /* ---------- Phones ---------- */
-/* The passes hang flat and still. A pass in 3D is a dozen layers, and six of them are more than a phone should carry while it scrolls. */
-:global(html[data-lite]) :is(.swing, .pass) {
-  perspective: none;
+/* A pass in full 3D is a dozen layers. Here it is one flat picture that still turns in space, with its side painted on, and a highlight that slides over it. */
+:global(html[data-lite]) .rackWrap {
+  view-timeline: --rack block;
+}
+:global(html[data-lite]) .swing {
   transform: none;
+}
+:global(html[data-lite]) .pass {
   transform-style: flat;
 }
-:global(html[data-lite]) :is(.edge, .shadow, .sheen) {
+/* Only the passes on screen are in space. The others are flat, and cost nothing. */
+:global(html[data-lite]) .hang:not([data-near]) .swing {
+  perspective: none;
+}
+:global(html[data-lite]) .hang:not([data-near]) .pass {
+  transform: none;
+}
+:global(html[data-lite]) :is(.edge, .shadow) {
   display: none;
 }
 :global(html[data-lite]) .rim {
-  box-shadow: 0 22px 30px -18px rgb(12 19 16 / 0.6);
+  box-shadow: 1px 1px 0 #8f9a94, 2px 2px 0 #6d7873, 3px 3px 0 #4a554f, 4px 4px 0 #28322d, 0 24px 30px -16px rgb(12 19 16 / 0.65);
 }
 :global(html[data-lite]) .clasp {
   transform: none;
 }
-/* Melting the beads together costs a blur the height of the list. Here a thin rod joins them. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :global(html[data-lite]) [data-near] .pass {
+      animation: tilt linear both;
+      animation-timeline: --rack;
+    }
+    :global(html[data-lite]) [data-near] .sheen {
+      animation: glint linear both, slip linear both;
+      animation-timeline: --rack, view(x);
+    }
+  }
+}
+@keyframes tilt {
+  from { transform: rotateX(15deg) rotateY(calc((var(--rest, 9) - 9) * 1deg)); }
+  to { transform: rotateX(-11deg) rotateY(calc((var(--rest, 9) + 9) * 1deg)); }
+}
+@keyframes glint {
+  from { transform: translateX(-26%); }
+  to { transform: translateX(30%); }
+}
+@keyframes slip {
+  from { translate: -14% 0; }
+  to { translate: 14% 0; }
+}
+/* Melting the beads together costs a blur the height of the list. Here a thin rod joins them, and they still swell and crowd as you pass. */
 :global(html[data-lite]) .metal {
   filter: none;
+}
+:global(html[data-lite]) .domain {
+  transition: none;
 }
 :global(html[data-lite]) .string::before {
   content: "";

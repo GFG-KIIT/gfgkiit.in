@@ -71,7 +71,7 @@
   display: none;
 }
 :global(html[data-lite]) .hero {
-  height: 200svh;
+  height: 230svh;
 }
 :global(html[data-lite]) .film {
   position: absolute;
@@ -82,17 +82,26 @@
 :global(html[data-lite][data-theme="dark"]) .film {
   background-image: url("../metal/stills/hero-first-dark.webp");
 }
-:global(html[data-lite]) .film:has([data-on]) {
+:global(html[data-lite]) .film[data-on] {
   background: none;
+}
+/* Hanging in the air, until it is the mark. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-lite]) .film {
+    animation: hang 4.6s ease-in-out infinite alternate;
+  }
+  :global(html[data-lite]) .film[data-away] {
+    animation: none;
+  }
+}
+@keyframes hang {
+  from { transform: translateY(6px) rotate(-1.2deg); }
+  to { transform: translateY(-8px) rotate(1.2deg); }
 }
 .film canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-:global(html[data-lite]) .clicks {
-  filter: none;
-  transition: opacity 400ms var(--ease-out);
 }
 @media (prefers-reduced-motion: reduce) {
   :global(html[data-lite]) .hero {

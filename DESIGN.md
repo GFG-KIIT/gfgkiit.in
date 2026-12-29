@@ -60,12 +60,15 @@ One WebGL canvas, mounted in `src/app/(site)/layout.tsx`, fixed behind every pag
 
 ### Phones and tablets
 
-They get the same site with **nothing running while they scroll**. A script in `<head>` marks them `html[data-lite]` before the first paint (`src/lib/lite.ts`): a coarse pointer, or a window up to 800px wide.
+They get the same site **with its motion**, made in ways a phone can carry while it scrolls. A still phone site loses its character (the president's call); a stuttering one is worse. A script in `<head>` marks them `html[data-lite]` before the first paint (`src/lib/lite.ts`): a coarse pointer, or a window up to 800px wide.
 
-- The metal is a set of photographs of the live scene, made by `scripts/stills.mjs`. They are part of the page, so they can't trail behind it. Run that script again after changing `scene.ts`, `shapes.ts` or the history figure.
-- No three.js, GSAP or Lenis is downloaded. Scroll effects go through `onDesktop()`. What still has to react to scrolling on a phone uses `watchPassed()` and changes once per stop, not once per pixel.
-- Only `transform` and `opacity` move. No filter, blend or blur over anything large, and no animated heights: they made the page jump.
-- Prove it with `scripts/phone.mjs`. It should lose no visible frames and move nothing, like the bare page it calls `plain`.
+- **The metal is film.** `scripts/stills.mjs` films the live scene pouring from shape to shape and turning, and a worker plays it (`src/components/metal/film`), so neither it nor the scrolling waits for the other. Run that script again after changing `scene.ts`, `shapes.ts`, the domains or the history figure. A photograph lies underneath until the film is there, and stays for people who save data or ask for less motion.
+- **What follows the scroll is tied to it by the browser**: `animation-timeline` in CSS, `scrub()` in `src/lib/scrub.ts`. Hands, passes, medals, tickets and pools run no script of ours between frames.
+- **What reacts, reacts once**: `watchPassed()` and `swing()` start something at a stop, never on every pixel.
+- No three.js, GSAP or Lenis is downloaded. Scroll effects for computers go through `onDesktop()`.
+- Only `transform` and `opacity` move. No filter, blend or blur over anything large, no colour that fades while scrolling, and no animated heights: they made the page jump.
+- An animation tied to the scroll keeps a layer in memory for as long as it exists. Give it `<Near />`, so it only exists around the screen.
+- Prove it with `scripts/phone.mjs`. "Lost while the page moved" should stay at 0 or 1 for a whole page, and no section may move.
 
 ## Motion
 

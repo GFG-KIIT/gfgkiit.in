@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { animate as Animate } from "motion";
 import { isLite } from "@/lib/lite";
+import { scrub } from "@/lib/scrub";
 import styles from "./alumni.module.css";
 
 const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
@@ -31,8 +32,8 @@ export function AlumniReel({ head, children }: { head: ReactNode; children: Reac
     const list = el.firstElementChild as HTMLElement;
     const items = [...list.children] as HTMLElement[];
     const turns = items.map((item) => item.querySelector<HTMLElement>("[data-turn]")!);
-    // On a phone they slide without turning: a layer for each medal, turned by script, is more than a swipe should cost.
-    const flat = isLite();
+    // On a phone the browser rolls them itself. One that can't gets them rolled from here, like a computer.
+    let rolling: (() => void)[] = [], near = !isLite();
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     let rests: number[] = [];
     let radius = 1;
@@ -41,7 +42,7 @@ export function AlumniReel({ head, children }: { head: ReactNode; children: Reac
     const roll = () => {
       const x = el.scrollLeft;
       turns.forEach((turn, i) => {
-        turn.style.transform = calm.matches || flat ? "" : `rotate(${(rests[i] - x) / radius}rad)`;
+        turn.style.transform = calm.matches || rolling.length ? "" : `rotate(${(rests[i] - x) / radius}rad)`;
       });
       setEnd(x < 4 ? "start" : x > max - 4 ? "end" : null);
     };
@@ -49,6 +50,8 @@ export function AlumniReel({ head, children }: { head: ReactNode; children: Reac
       max = el.scrollWidth - el.clientWidth;
       rests = items.map((item) => item.offsetLeft - items[0].offsetLeft);
       radius = turns[0].offsetWidth / 2;
+      rolling.forEach((stop) => stop());
+      rolling = !isLite() || !near || max < 1 ? [] : turns.flatMap((turn, i) => scrub(turn, [rests[i], rests[i] - max].map((v) => ({ transform: `rotate(${v / radius}rad)` })), { source: el }) ?? []);
       roll();
     };
 
@@ -136,6 +139,8 @@ export function AlumniReel({ head, children }: { head: ReactNode; children: Reac
 
     const ro = new ResizeObserver(measure);
     ro.observe(el);
+    const eye = new IntersectionObserver(([e]) => { near = e.isIntersecting; el.toggleAttribute("data-near", near); measure(); }, { rootMargin: "25% 0px" });
+    if (isLite()) eye.observe(el);
     measure();
     el.addEventListener("scroll", roll, { passive: true });
     el.addEventListener("wheel", settle, { passive: true });
@@ -147,6 +152,8 @@ export function AlumniReel({ head, children }: { head: ReactNode; children: Reac
     return () => {
       settle();
       ro.disconnect();
+      eye.disconnect();
+      rolling.forEach((stop) => stop());
       el.removeEventListener("scroll", roll);
       el.removeEventListener("wheel", settle);
       el.removeEventListener("keydown", settle);

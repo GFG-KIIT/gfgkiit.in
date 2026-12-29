@@ -54,6 +54,9 @@
 .stops p {
   max-width: 40ch;
 }
+:global(html[data-lite]) .stops li {
+  transition: none; /* a colour that fades is painted again on every frame */
+}
 .stops li[data-now] {
   color: #fff;
 }
@@ -113,7 +116,4 @@
   .stops li {
     transition: none;
   }
-}
-:global(html[data-lite]) .stops li {
-  transition: none;
 }

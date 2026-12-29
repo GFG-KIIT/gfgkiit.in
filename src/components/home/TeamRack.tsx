@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { onDesktop } from "@/lib/lite";
+import { isLite, onDesktop } from "@/lib/lite";
 import { clamp, motion } from "@/lib/motion-store";
+import { swing } from "@/lib/scrub";
 import styles from "./team.module.css";
 
 type Spring = { x: number; v: number; to: number };
@@ -12,9 +13,37 @@ const step = (s: Spring, stiffness: number, damping: number, dt: number) => {
   s.x += s.v * dt;
 };
 
-/** Each pass has a tilt that follows the pointer and a swing you can knock by brushing past. Scrolling the page or the rack rocks them too. On a phone they hang still: see the end of team.module.css. */
+/** Each pass has a tilt that follows the pointer and a swing you can knock by brushing past. Scrolling the page or the rack rocks them too. On a phone each pass is one flat picture: the browser tilts it with the scroll (end of team.module.css), and a push sets it swinging. */
 export function TeamRack({ count, children }: { count: number; children: ReactNode }) {
   const rack = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    if (!isLite()) return;
+    const el = rack.current!, passes = [...el.querySelectorAll<HTMLElement>("[data-pass]")];
+    const shown = new Set<HTMLElement>();
+    const push = (force: number) => shown.forEach((li) => swing(li.firstElementChild as HTMLElement, force * (passes.indexOf(li) % 2 ? 1 : 0.8) * Math.min(1, 380 / li.offsetHeight)));
+    let y = scrollY, x = el.scrollLeft, on = false;
+    // Coming into view, the page coming to rest, and the rack coming to rest each give them a knock.
+    const eye = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const li = e.target as HTMLElement;
+      if (!e.isIntersecting) return shown.delete(li);
+      shown.add(li);
+      swing(li.firstElementChild as HTMLElement, passes.indexOf(li) % 2 ? 7 : -6);
+    }), { threshold: 0.25 });
+    passes.forEach((li) => eye.observe(li));
+    const page = () => { const by = scrollY - y; y = scrollY; if (on && shown.size) push(clamp(by / 160, -4, 4)); on = true; };
+    const side = () => { const by = el.scrollLeft - x; x = el.scrollLeft; push(clamp(by / 28, -9, 9)); };
+    const tap = (e: PointerEvent) => {
+      const li = (e.target as Element).closest<HTMLElement>("[data-pass]");
+      if (!li) return;
+      const box = li.getBoundingClientRect();
+      swing(li.firstElementChild as HTMLElement, e.clientX > box.left + box.width / 2 ? 6 : -6);
+    };
+    addEventListener("scrollend", page);
+    el.addEventListener("scrollend", side);
+    el.addEventListener("click", tap as EventListener);
+    return () => { eye.disconnect(); removeEventListener("scrollend", page); el.removeEventListener("scrollend", side); el.removeEventListener("click", tap as EventListener); };
+  }, []);
 
   useEffect(() => onDesktop(({ gsap }) => {
     const el = rack.current!;

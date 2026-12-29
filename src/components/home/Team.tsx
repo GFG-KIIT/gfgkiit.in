@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ButtonLink } from "@/components/site/ui";
 import { SampleNote } from "@/components/site/SampleNote";
+import { Near } from "@/components/site/Near";
 import { Logo } from "@/components/site/Logo";
 import { Cast } from "@/components/members/Cast";
 import { countOf, domainName, domains } from "@/lib/content";
@@ -34,6 +35,7 @@ export async function Team() {
       {coreTeam.length > 0 && <TeamRack count={coreTeam.length}>
         {coreTeam.map((m, i) => (
           <li key={i} className={styles.hang} data-pass>
+            <Near />
             <div className={styles.swing}>
               <span className={styles.strap} aria-hidden="true">{LAYERS.map((n) => <Logo key={n} className={styles.mark} />)}</span>
               <span className={styles.shadow} aria-hidden="true" />

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { LOGO_ARCS, LOGO_ARC_WIDTH, LOGO_BAR, LOGO_BAR_WIDTH, LOGO_BOX, Logo } from "@/components/site/Logo";
+import { Near } from "@/components/site/Near";
 import { Ink } from "./Ink";
 import { beads, type Draw } from "./ink";
 import styles from "./join.module.css";
@@ -45,7 +46,7 @@ export function Pass({ name, line, note, label }: { name: string; line?: string;
   const glareX = useTransform(x, [-1, 1], ["-32%", "32%"]);
   const glareY = useTransform(y, [-1, 1], ["22%", "-22%"]);
 
-  // The light follows a mouse anywhere near the pass. On touch it stays put: recasting the metal on every frame of a scroll is what made phones stutter.
+  // The light follows a mouse anywhere near the pass. On touch the scroll tilts the pass instead (join.module.css): recasting the metal on every frame of a scroll is what made phones stutter.
   useEffect(() => {
     if (still) return;
     const area = box.current!.closest("section")!;
@@ -63,6 +64,7 @@ export function Pass({ name, line, note, label }: { name: string; line?: string;
 
   return (
     <div className={styles.stand}>
+      <Near />
       <motion.div ref={box} className={styles.pass} role="img" aria-label={label} style={{ rotateX, rotateY, transformPerspective: 1100 }}>
         <span className={styles.slot} />
         <div className={styles.mark}>

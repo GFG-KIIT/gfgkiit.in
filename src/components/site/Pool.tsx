@@ -34,8 +34,7 @@ export function Pool({ className }: { className?: string }) {
   useEffect(() => {
     const el = svg.current!;
     const area = el.closest("footer")!;
-    // Every ripple redraws the whole pool. On a phone the water is calm.
-    if (isLite() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const height = new Float32Array(COLUMNS);
     const speed = new Float32Array(COLUMNS);
@@ -131,7 +130,8 @@ export function Pool({ className }: { className?: string }) {
       const near = Math.exp(-((((e.clientY - box.top) / unit - LEVEL) / 110) ** 2));
       if (near > 0.05) push((e.clientX - box.left) / unit, 3 * near, 11);
     };
-    area.addEventListener("pointermove", move, { passive: true });
+    // On a phone a moving finger is scrolling. There a tap makes the waves, and so does the last drop.
+    if (!isLite()) area.addEventListener("pointermove", move, { passive: true });
     area.addEventListener("pointerdown", press, { passive: true });
 
     // The last drop on the page falls in when the pool is first seen.

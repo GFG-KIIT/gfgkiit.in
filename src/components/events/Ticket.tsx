@@ -1,3 +1,4 @@
+import { Near } from "@/components/site/Near";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { domainName, formatTime, formatWhen, type ChapterEvent } from "@/lib/content";
@@ -73,6 +74,7 @@ export function TornTicket({ event, photos }: { event: ChapterEvent; photos: num
   const short = formatWhen(event).replace(/ \d{4}\b/g, "");
   return (
     <article className={`${s.ticket} ${s.torn}`} style={tear(event.slug)}>
+      <Near />
       <div className={s.body}>
         <h3 className={s.name}>{event.title}</h3>
         <p className={s.summary}>{event.summary}</p>

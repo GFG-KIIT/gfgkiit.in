@@ -1,5 +1,5 @@
 type Say = (word: "live" | "open" | "done" | "plain") => void;
-type Box = { w: number; h: number; dpr: number; still: boolean };
+type Box = { w: number; h: number; dpr: number; still: boolean; small: boolean };
 
 /**
  * Draws the pour. Runs in a worker where it can, so the page can load three.js without the metal freezing.
@@ -36,7 +36,8 @@ export function paint(canvas: HTMLCanvasElement | OffscreenCanvas, box: Box, ver
     canvas.height = Math.round(h * dpr);
     g.viewport(0, 0, canvas.width, canvas.height);
   };
-  fit(3.2e6);
+  const most = box.small ? 1.1e6 : 3.2e6;
+  fit(most);
 
   const HIT = 0.3;
   const OPEN = 1.4;
@@ -146,8 +147,7 @@ export function paint(canvas: HTMLCanvasElement | OffscreenCanvas, box: Box, ver
 export function play(draw: typeof paint, vert: string, frag: string) {
   const html = document.documentElement;
   const root = document.currentScript?.previousElementSibling as HTMLElement | null;
-  // A phone shows the page itself straight away.
-  if (!root || html.dataset.lite !== undefined) return;
+  if (!root) return;
   try {
     if (sessionStorage.getItem("gfg:loaded")) return;
     sessionStorage.setItem("gfg:loaded", "1");
@@ -201,7 +201,7 @@ export function play(draw: typeof paint, vert: string, frag: string) {
   // A device this busy gets the drawn mark instead.
   setTimeout(() => root.dataset.state === "on" && hear("plain"), 1300);
 
-  const box: Box = { w: innerWidth, h: root.clientHeight, dpr: devicePixelRatio || 1, still };
+  const box: Box = { w: innerWidth, h: root.clientHeight, dpr: devicePixelRatio || 1, still, small: html.dataset.lite !== undefined };
   try {
     const code = `onmessage=(e)=>{if(!self.requestAnimationFrame)return postMessage("plain");(${draw})(e.data.canvas,e.data.box,e.data.vert,e.data.frag,(m)=>postMessage(m))}`;
     const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));

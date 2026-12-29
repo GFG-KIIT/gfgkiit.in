@@ -2,7 +2,8 @@ import type gsapType from "gsap";
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
 
 /**
- * Phones and tablets. They get the same site with nothing running while they scroll: no 3D, no scroll library, no redrawing.
+ * Phones and tablets. They get the same site and the same motion, made another way: the metal is filmed (src/components/metal/film), and what follows the
+ * scroll is tied to it by the browser (src/lib/scrub.ts). No live 3D, no scroll library, no redrawing.
  * Decided once, in <head>, by wake() in src/components/site/theme/theme.ts. In CSS it is html[data-lite].
  */
 export const isLite = () => document.documentElement.dataset.lite !== undefined;

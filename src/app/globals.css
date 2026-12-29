@@ -212,3 +212,6 @@ html[data-water]::view-transition-new(*) {
 html[data-water="out"]::view-transition-old(root) {
   z-index: 1;
 }
+
+/* Filmed metal is drawn on a sheet larger than its place, for the drops that fly off. That must not make a phone's page wider. */
+html[data-lite] main { overflow-x: clip; }

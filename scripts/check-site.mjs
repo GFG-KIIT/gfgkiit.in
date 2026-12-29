@@ -51,9 +51,9 @@ jobs.push(["phones stay light", async () => {
     await p.goto(base + r, { waitUntil: "networkidle" });
     await p.evaluate(() => { window.pulled = 0; const real = window.scrollTo; window.scrollTo = (...a) => { window.pulled += 1; real.apply(window, a); }; });
     for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, 700); await p.waitForTimeout(80); }
-    const s = await p.evaluate(() => ({ pulled: window.pulled, stage: document.querySelectorAll("[data-stage] canvas").length, bare: [...document.querySelectorAll("[data-metal]:not([data-metal=hero])")].filter((e) => e.getClientRects().length && getComputedStyle(e).backgroundImage === "none").length }));
+    const s = await p.evaluate(() => ({ pulled: window.pulled, stage: document.querySelectorAll("[data-stage] canvas").length, bare: [...document.querySelectorAll("[data-metal]:not([data-metal=hero])")].filter((e) => e.getClientRects().length && getComputedStyle(e).backgroundImage === "none" && !e.querySelector("[data-on] canvas")).length, films: document.querySelectorAll("[data-on] canvas").length }));
     const heavy = [["three.js", "WebGLRenderer"], ["Lenis", "lenis-smooth"], ["GSAP", "GreenSock"]].filter(([, sign]) => scripts.some((t) => t.includes(sign))).map(([name]) => name);
-    say(!heavy.length && !s.pulled && !s.stage && !s.bare, `phone ${r} runs nothing while it scrolls`, `${heavy.join()} ${JSON.stringify(s)}`);
+    say(!heavy.length && !s.pulled && !s.stage && !s.bare && s.films, `phone ${r} plays the metal on film, with no 3D or scroll library`, `${heavy.join()} ${JSON.stringify(s)}`);
     await context.close();
   }
 }]);

@@ -351,15 +351,21 @@
   }
 }
 
-/* Phones: the names still run, as one finished picture sliding past. Only the lamp goes: blending it in would redraw the whole band on every frame. */
+/* Phones: the names run as one finished picture, and the lamp is a sheet of the section's own dark lying over it, thin where the light falls.
+   It looks the same as blending the two, which would redraw the whole band on every frame. */
 :global(html[data-lite]) .lamp {
   isolation: auto;
   background: none;
   mix-blend-mode: normal;
 }
 :global(html[data-lite]) .lamp::after {
-  display: none;
+  --dark: 15 23 19;
+  mix-blend-mode: normal;
+  background: radial-gradient(75% 260% at 50% 265%, rgb(var(--dark) / 0.32) 68%, transparent 75%, rgb(var(--dark) / 0.18) 80%, rgb(var(--dark) / 0.7) 82%, rgb(var(--dark) / 0.55) 85%, rgb(var(--dark) / 0.04) 91%, transparent 95%, rgb(var(--dark) / 0.34) 102%, rgb(var(--dark) / 0.58) 112%, rgb(var(--dark) / 0.64) 125%);
 }
-:global(html[data-lite]) .turn {
+:global(html[data-lite][data-theme="dark"]) .lamp::after {
+  --dark: 24 34 29;
+}
+:global(html[data-lite]) .reel:not([data-near]) .turn {
   will-change: auto;
 }

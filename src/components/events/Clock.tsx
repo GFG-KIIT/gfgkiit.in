@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { isLite, onDesktop } from "@/lib/lite";
 import { watchPassed } from "@/lib/passed";
+import { scrub } from "@/lib/scrub";
 import s from "./clock.module.css";
 
 const R = 236;
@@ -15,10 +16,12 @@ const at = (hour: number, r: number) => {
 const names = ["Jan", "Apr", "Jul", "Oct"];
 /** How much of the ring stays poured behind the hand. */
 const TAIL = 3.4;
+/** Where on a phone's screen a row meets its stop: just under the clock. */
+const LINE = 0.66;
 
 /**
  * A clock where one turn is a year. The long hand goes round the months, the short drop moves on one hour per year, as it would on a real clock.
- * Each part that turns is its own picture, so turning it repaints nothing. On a phone the hands swing from stop to stop instead of following every pixel.
+ * Each part that turns is its own picture, so turning it repaints nothing. On a phone the browser itself ties the hands to the scroll, and only the year and the lit row are ours.
  * `months` are the stops, counted from January of `year`. Scrolling the list with id `list` runs the time.
  */
 export function Clock({ months, year, list }: { months: number[]; year: number; list: string }) {
@@ -34,6 +37,25 @@ export function Clock({ months, year, list }: { months: number[]; year: number; 
     const [years, month, pour, label] = ["years", "month", "pour", "label"].map((n) => root.current!.querySelector<SVGElement>(`[data-${n}]`)!);
     const stops = [...root.current!.querySelectorAll("[data-stop]")];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let tied: (() => void)[] = [];
+    /** Phones: the whole run of the hands, handed over once. Each stop is reached as its row comes up to the clock. */
+    const tie = () => {
+      const row = rows[0].parentElement!, V = innerHeight, run = V + row.offsetHeight;
+      const when = rows.map((r) => (V * (1 - LINE) + r.offsetTop - row.offsetTop * (r.offsetParent === row ? 0 : 1) + r.offsetHeight / 2) / run);
+      const frames = (turn: (m: number) => number): Keyframe[] => [0, ...when, 1].map((offset, n) => ({ offset: Math.min(1, Math.max(0, offset)), easing: "ease-in-out", transform: `rotate(${turn(months[Math.min(months.length - 1, Math.max(0, n - 1))])}deg)` }));
+      const next = [scrub(years, frames(hourAt), { view: row }), scrub(month, frames((m) => m * 30), { view: row }), scrub(pour, frames((m) => (m - TAIL) * 30 - 90), { view: row })];
+      tied.forEach((stop) => stop());
+      tied = next.filter((x) => x !== null);
+    };
+    let size: ResizeObserver | undefined;
+    let near: IntersectionObserver | undefined;
+    if (isLite()) {
+      size = new ResizeObserver(() => { if (tied.length) tie(); });
+      size.observe(rows[0].parentElement!);
+      // Only while the clock is about: a tied hand keeps a layer of its own, seen or not.
+      near = new IntersectionObserver(([e]) => { if (e.isIntersecting) tie(); else { tied.forEach((stop) => stop()); tied = []; } }, { rootMargin: "25% 0px" });
+      near.observe(rows[0].parentElement!);
+    }
     const show = (progress: number) => {
       const place = progress * (rows.length - 1);
       const near = Math.round(place);
@@ -51,7 +73,7 @@ export function Clock({ months, year, list }: { months: number[]; year: number; 
       stops.forEach((stop, n) => stop.toggleAttribute("data-past", n <= near));
     };
     const stop = isLite()
-      ? watchPassed(rows, 0.74, (n) => show(Math.max(0, n - 1) / (rows.length - 1)))
+      ? watchPassed(rows, LINE, (n) => show(Math.max(0, n - 1) / (rows.length - 1)))
       : onDesktop(({ ScrollTrigger }) => {
           ScrollTrigger.create({
             trigger: rows[0],
@@ -62,7 +84,7 @@ export function Clock({ months, year, list }: { months: number[]; year: number; 
             onRefresh: (self) => show(self.progress),
           });
         });
-    return () => { stop?.(); rows.forEach((row) => row.removeAttribute("data-now")); };
+    return () => { stop?.(); size?.disconnect(); near?.disconnect(); tied.forEach((x) => x()); rows.forEach((row) => row.removeAttribute("data-now")); };
   }, [key, year, list]);
 
   return (

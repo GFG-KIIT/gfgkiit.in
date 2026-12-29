@@ -1,5 +1,7 @@
 /* Written by scripts/stills.mjs. The metal on phones: pictures that belong to the page, so they scroll with it. */
 html[data-lite] [data-metal] { background: center / contain no-repeat; }
+/* The film over the picture is measured from this box. Weightless, so a slot placed by its own page stays where it was put. */
+:where(html[data-lite] [data-metal]) { position: relative; }
 html[data-lite] [data-metal="administration"] { background-image: url("./stills/administration-light.webp"); }
 html[data-lite][data-theme="dark"] [data-metal="administration"] { background-image: url("./stills/administration-dark.webp"); }
 html[data-lite] [data-metal="ai-ml"] { background-image: url("./stills/ai-ml-light.webp"); }
