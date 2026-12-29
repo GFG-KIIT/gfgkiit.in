@@ -53,14 +53,19 @@ async function run(route) {
   });
   const events = []; cdp.on("Tracing.dataCollected", (d) => events.push(...d.value));
   await cdp.send("Tracing.start", { transferMode: "ReportEvents", traceConfig: { includedCategories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "disabled-by-default-devtools.timeline.frame", "cc,benchmark", "blink.user_timing", "toplevel"], recordMode: "recordAsMuchAsPossible" } });
-  const spots = []; const t0 = Date.now(); let y = -9, stuck = 0;
+  const spots = []; await p.evaluate(() => performance.mark("thumb-down")); const t0 = Date.now(); let y = -9, stuck = 0;
   for (let i = 0; i < 60 && stuck < 2; i++) {
     await flick(cdp);
     const now = await p.evaluate(() => scrollY); spots.push([(Date.now() - t0) / 1000, Math.round(now)]); stuck = Math.abs(now - y) < 2 ? stuck + 1 : 0; y = now;
   }
+  await p.evaluate(() => performance.mark("thumb-up"));
   const seconds = (Date.now() - t0) / 1000, reached = y;
   const done = new Promise((r) => cdp.once("Tracing.tracingComplete", r)); await cdp.send("Tracing.end"); await done;
   const after = await p.evaluate(() => { const now = window.__where(); let worst = 0, who = ""; now.forEach((v, i) => { const d = Math.abs(v - window.__first[i]); if (d > worst) { worst = d; who = (window.__parts[i].id || window.__parts[i].textContent || "").slice(0, 24); } }); return { moved: Math.round(worst), who, shift: +window.__shift.toFixed(3), calls: window.__calls, long: window.__long.length, longest: Math.round(Math.max(0, ...window.__long.map((l) => l[1]))), nodes: document.querySelectorAll("*").length }; });
+  // Only what happens between the first touch and the last. Switching the recorder off costs a frame or two of its own.
+  const stamp = (n) => events.find((e) => e.name === n && e.ts)?.ts, from = stamp("thumb-down"), to = stamp("thumb-up");
+  if (!from || !to) throw new Error("the trace has no beginning or end");
+  const between = events.filter((e) => e.ph === "M" || (e.ts >= from && e.ts <= to)); events.length = 0; for (const e of between) events.push(e);
   // Several processes have a main thread. Ours is the one that looks up what a finger is on.
   const commits = {}; for (const e of events) if (e.name === "HitTest") commits[`${e.pid}:${e.tid}`] = (commits[`${e.pid}:${e.tid}`] ?? 0) + 1;
   const [pid, tid] = (Object.entries(commits).sort((a, c) => c[1] - a[1])[0]?.[0] ?? "").split(":").map(Number);
@@ -82,7 +87,7 @@ async function run(route) {
     const calls = {}; events.filter((e) => e.name === "FunctionCall" && e.args?.data?.url).forEach((e) => { const k = `${e.args.data.functionName} ${e.args.data.url.slice(-24)}:${e.args.data.lineNumber}:${e.args.data.columnNumber}`; calls[k] = [(calls[k]?.[0] ?? 0) + 1, (calls[k]?.[1] ?? 0) + (e.dur ?? 0) / 1000]; });
     console.log(Object.entries(calls).sort((a, c) => c[1][1] - a[1][1]).slice(0, 8).map(([k, v]) => `  ${v[0]}x ${v[1].toFixed(1)}ms ${k}`).join("\n"));
     const drops = events.filter((e) => e.name === "PipelineReporter" && e.ph === "b" && e.pid === main?.pid && /DROPPED/.test((e.args?.chrome_frame_reporter ?? e.args?.frame_reporter ?? {}).state) && (e.args?.chrome_frame_reporter ?? e.args?.frame_reporter).affects_smoothness);
-    const first = events.reduce((m, e) => (e.ts > 0 && e.ts < m ? e.ts : m), Infinity), at = {};
+    const first = from, at = {};
     for (const e of drops) { const t = (e.ts - first) / 1e6, s = spots.find((x) => x[0] >= t)?.[1] ?? reached; at[s] = (at[s] ?? 0) + 1; }
     console.log("  frames lost near:", JSON.stringify(at));
     const raster = events.filter((e) => /RasterTask|ImageDecodeTask|Decode Image|GPUTask/.test(e.name) && e.ph === "X").reduce((o, e) => { o[e.name] = [(o[e.name]?.[0] ?? 0) + 1, (o[e.name]?.[1] ?? 0) + e.dur / 1000, Math.max(o[e.name]?.[2] ?? 0, e.dur / 1000)]; return o; }, {});
