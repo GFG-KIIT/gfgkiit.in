@@ -34,7 +34,8 @@ export function Clock({ months, year, list }: { months: number[]; year: number; 
     const hourAt = (m: number) => (year % 12) * 30 + m * 2.5;
     const rows = [...document.querySelectorAll<HTMLElement>(`#${list} > li`)];
     if (rows.length < 2) return;
-    const [years, month, pour, label] = ["years", "month", "pour", "label"].map((n) => root.current!.querySelector<SVGElement>(`[data-${n}]`)!);
+    const [years, month, pour] = ["years", "month", "pour"].map((n) => root.current!.querySelector<SVGElement>(`[data-${n}]`)!);
+    const labels = [...root.current!.querySelectorAll("[data-label]")];
     const stops = [...root.current!.querySelectorAll("[data-stop]")];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let tied: (() => void)[] = [];
@@ -68,7 +69,7 @@ export function Clock({ months, year, list }: { months: number[]; year: number; 
       month.style.transform = `rotate(${m * 30}deg)`;
       pour.style.transform = `rotate(${(m - TAIL) * 30 - 90}deg)`;
       const now = String(year + Math.floor(m / 12));
-      if (label.textContent !== now) label.textContent = now;
+      if (labels[0].textContent !== now) labels.forEach((label) => { label.textContent = now; });
       rows.forEach((row, n) => row.toggleAttribute("data-now", n === near));
       stops.forEach((stop, n) => stop.toggleAttribute("data-past", n <= near));
     };
@@ -109,7 +110,6 @@ export function Clock({ months, year, list }: { months: number[]; year: number; 
           const [x, y] = at(i * 3, 158);
           return <text key={n} x={x} y={y} className={s.number}>{n}</text>;
         })}
-        <text data-label="" x="300" y="218" className={s.year}>{year + Math.floor(months[0] / 12)}</text>
         <circle cx="300" cy="300" r={R} className={s.track} />
       </svg>
       <svg viewBox="0 0 600 600" data-pour="" className={s.turns} style={{ transform: `rotate(${(months[0] - TAIL) * 30 - 90}deg)` }}>
@@ -132,6 +132,7 @@ export function Clock({ months, year, list }: { months: number[]; year: number; 
           <path d="M294 344 C293 300 294.500 250 293 214 C292 198 283 192 283 177 C283 166 290 159 300 159 C310 159 317 166 317 177 C317 192 308 198 307 214 C305.500 250 307 300 306 344 Q300 354 294 344Z" fill="url(#clock-rod)" />
       </svg>
       <svg viewBox="0 0 600 600" className={s.over}>
+        {[`${s.year} ${s.edge}`, s.year].map((look) => <text key={look} data-label="" x="300" y="218" className={look}>{year + Math.floor(months[0] / 12)}</text>)}
         <circle cx="300" cy="300" r="15" fill="url(#clock-metal)" />
         <circle cx="300" cy="300" r="5" fill="#1b2420" />
       </svg>

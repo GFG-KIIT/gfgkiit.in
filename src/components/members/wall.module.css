@@ -201,7 +201,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: 100%;
+  aspect-ratio: 1; /* not height: 100%, which Safari counts from outside the metal rim */
   border-radius: 50%;
   overflow: hidden;
   background: radial-gradient(circle at 38% 26%, #fff, #dfe6e2 52%, #a9b5ae);

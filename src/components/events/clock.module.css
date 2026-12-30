@@ -4,7 +4,6 @@
   /* The hands are square pictures, and a turning square is wider than the clock. */
   overflow: clip;
   aspect-ratio: 1;
-  padding: 3.4%;
   border-radius: 50%;
   background:
     radial-gradient(closest-side, transparent 93%, rgb(0 0 0 / 0.75) 94.2%, transparent 95.4%, rgb(255 255 255 / 0.5) 97.4%, transparent 98.6%),
@@ -19,19 +18,19 @@
   background: linear-gradient(152deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.03) 34%, transparent 35%);
   pointer-events: none;
 }
+/* The face and every hand are the same square, so they share one centre. The size is said outright: left to itself, Safari draws them too big and off centre. */
 .clock svg {
+  position: absolute;
+  top: 3.4%;
+  left: 3.4%;
   display: block;
-  width: 100%;
+  width: 93.2%;
+  height: 93.2%;
 }
 .clock svg:first-child {
   border-radius: 50%;
   background: radial-gradient(circle at 60% 78%, #1f5c3c, #0f3022 42%, #081711 82%);
   box-shadow: inset 0 12px 34px rgb(0 0 0 / 0.75), inset 0 -3px 10px rgb(130 220 165 / 0.25);
-}
-.clock svg:not(:first-child) {
-  position: absolute;
-  inset: 3.4%;
-  width: auto;
 }
 .turns {
   will-change: transform;
@@ -94,4 +93,12 @@
   letter-spacing: -0.05em;
   text-anchor: middle;
   dominant-baseline: central;
+}
+/* The year lies over the hands on an edge of the face's own colour, so they pass behind it and never through it.
+   The edge is a copy underneath: Safari edges one digit at a time, over the digit before. */
+.edge {
+  fill: #0f2c20;
+  stroke: #0f2c20;
+  stroke-width: 30;
+  stroke-linejoin: round;
 }
