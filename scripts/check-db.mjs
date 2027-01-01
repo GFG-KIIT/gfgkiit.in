@@ -237,6 +237,14 @@ try {
   await only("add an event for ai-ml", ["lead2", ...cores], row("events", evRow("ai-ml")));
   await only("add an event for Administration", [], row("events", evRow("administration")));
   await only("add an event for the whole chapter", cores, row("events", evRow(null)));
+  await only("put a web event live", webTeam, set("events", { state: "published" }, { id: draft.id }));
+  const evOurs = await event("chapter-draft", null, { state: "draft" });
+  await only("put a whole-chapter event live", ["president"], set("events", { state: "published" }, { id: evOurs.id }));
+  await only("hide a whole-chapter event", ["president"], set("events", { state: "draft" }, { id: evNone.id }));
+  await only("add a whole-chapter event that is live at once", ["president"], row("events", { ...evRow(null), state: "published" }));
+  await only("hand a hidden whole-chapter event to a domain", ["president"], set("events", { domain: "web" }, { id: evOurs.id }));
+  await only("call off a whole-chapter event", cores, set("events", { state: "cancelled" }, { id: evNone.id }));
+  await sys`delete from events where id = ${evOurs.id}`;
   await only("edit a web event", webTeam, set("events", { title: "y" }, { id: ev.id }));
   await only("edit a chapter event", cores, set("events", { title: "y" }, { id: evNone.id }));
   await only("delete a web draft", webTeam, (tx) => tx`delete from events where id = ${draft.id}`);
@@ -502,7 +510,10 @@ try {
   await refused("cancel somebody else's pass", "member2", fn("cancel_rsvp($1)", rs.code), "not_allowed");
   await refused("cancel somebody's pass from an account with no person", "nobody", fn("cancel_rsvp($1)", rs.code), "not_allowed");
   await refused("cancel another domain's passes", "lead2", fn("cancel_rsvp($1)", rs.code), "not_allowed");
-  await allowed("cancel their own pass", "guest", fn("cancel_rsvp($1)", rs.code));
+  await refused("give back a seat of their own", "guest", fn("cancel_rsvp($1)", rs.code), "seat_is_final");
+  await sys`update rsvps set status = 'waitlist' where id = ${rs.id}`;
+  await allowed("leave the waitlist", "guest", fn("cancel_rsvp($1)", rs.code));
+  await sys`update rsvps set status = 'going' where id = ${rs.id}`;
   await allowed("cancel a pass for their event", "lead", fn("cancel_rsvp($1)", rs.code));
   for (const who of ["nobody", "guest", "member2"]) await refused("cancel a pass that belongs to no account", who, fn("cancel_rsvp($1)", rsLoose.code), "not_allowed");
   await refused("cancel a pass that doesn't exist", "guest", fn("cancel_rsvp($1)", "nope"), "unknown_pass");
@@ -658,7 +669,7 @@ try {
   const mixed = await event("race-mixed", "web", { seats: 10 });
   await rush(crowd.slice(0, 25), (who) => book(who, mixed));
   const holders = await sys`select code, (select name from people where id = person_id) as who from rsvps where event_id = ${mixed.id} and status = 'going' order by created_at limit 8`;
-  const mixedResults = await Promise.all([...holders.map((h) => as(h.who, fn("cancel_rsvp($1)", h.code), true)), ...crowd.slice(25).map((who) => book(who, mixed))]);
+  const mixedResults = await Promise.all([...holders.map((h) => as("core", fn("cancel_rsvp($1)", h.code), true)), ...crowd.slice(25).map((who) => book(who, mixed))]);
   same("8 cancel while 25 book", { failed: mixedResults.filter((r) => !r.ok).length, ...await counts(mixed) }, { failed: 0, going: 10, waiting: 32, cancelled: 8, fair: true });
   same("the 8 who moved up were told", (await sys`select count(*)::int as n from mail_queue where kind = 'rsvp_promoted' and payload ->> 'slug' = 'race-mixed'`)[0].n, 8);
 

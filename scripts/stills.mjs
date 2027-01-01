@@ -231,7 +231,7 @@ export const wheelFilms: Film[] = [
 ${slugs.slice(1).map((_, i) => `  ${both(`wheel-${i}`)},`).join("\n")}
 ];
 export const storyFilms: Film[] = [
-${[0, 1, 2, 3, 4].map((i) => `  { dark: ${film(`story-${i}`)}, light: ${film(`story-${i}`)} },`).join("\n")}
+${[0, 1, 2, 3, 4, 5, 6].map((i) => `  { dark: ${film(`story-${i}`)}, light: ${film(`story-${i}`)} },`).join("\n")}
 ];
 export const heroFilm: Film = ${both("hero")};
 `);

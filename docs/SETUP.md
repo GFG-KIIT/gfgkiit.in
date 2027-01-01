@@ -139,7 +139,7 @@ You need to be able to edit the DNS records of `gfgkiit.in`. Find out who has th
 4. **SPF:** Brevo doesn't ask for it on the free plan's shared servers, because DKIM does the job. If its screen does show you an SPF record, remember that a domain may only have one of those too. Add Brevo's `include:` to the existing `v=spf1 …` line instead of making a second line.
 5. Press the button to check the records. DNS can take from a few minutes to a day.
 6. Add a sender, such as `hello@gfgkiit.in`. Then `MAIL_FROM` is `GFG KIIT <hello@gfgkiit.in>`. Replies go to the chapter's KIIT address, so this mailbox doesn't have to exist.
-7. In the account menu open **SMTP & API > API keys** and make a key. That's `BREVO_API_KEY`. You see it once.
+7. In the account menu open **SMTP & API > API keys** and make a key. Choose **Restricted**, set **Transactional email** to **All** and leave the rest on **None**: that is all the site uses. It's `BREVO_API_KEY`. You see it once. **The key runs out after a year, and also after 90 days without a single mail**, which a summer break can do. If mails stop, make a new one and put it in Vercel.
 8. **Don't skip this:** in the account menu open **Security > Authorized IPs** and turn off blocking of unknown addresses for API keys ([guide](https://developers.brevo.com/docs/ip-security)). Vercel sends from a different address each time. With blocking on, mail works for a few weeks and then stops by itself.
 
 The site uses this to write to the chapter only. Leave `MAIL_PEOPLE` empty: RUNBOOK.md says why, and how you mail students yourselves.
@@ -216,7 +216,7 @@ Now go through it like a stranger. All of these should be true before anybody el
 - [ ] **Sign in** with your KIIT account lands you on your pass. Once you are president, signing in opens the dashboard instead. If you land on the wrong address, look at the Redirect URLs in step 3.
 - [ ] Signing in with a normal Gmail account is refused.
 - [ ] A message from the contact page shows up under **Messages** in the dashboard, and arrives as mail. Check spam as well.
-- [ ] Make an event called "Test" with 1 seat, and publish it. RSVP from two accounts. The first gets a seat and the second the waitlist.
+- [ ] Make an event called "Test" with 1 seat, and switch it live. RSVP from two accounts. The first gets a seat and the second the waitlist.
 - [ ] Open the pass on one phone and scan it at `/dashboard/scan` with another.
 - [ ] Upload a photo to an album, and take it down again.
 - [ ] Cancel the test event.

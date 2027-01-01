@@ -183,7 +183,7 @@ try {
     const link = lead.locator("input[name=slug]");
     if (!(await link.isVisible())) await lead.locator("details", { has: link }).locator("summary").first().click();
     await link.fill(slug);
-    await lead.getByRole("button", { name: "Publish now" }).click();
+    await lead.getByRole("button", { name: "Save and go live" }).click();
     say(await until(async () => (await sql`select 1 from events where slug = ${slug} and state = 'published' and seats = 1`).length), "a lead publishes an event with one seat", (await lead.locator("main").innerText()).slice(0, 300));
     say(await until(async () => (await html("/events")).text.includes(title)), "it's on the public events page");
   });
@@ -212,13 +212,18 @@ try {
     const mine = await place(mail);
     const stranger = await as();
     await go(stranger, `/pass/${mine.code}`);
-    say(!(await stranger.getByRole("button", { name: /give up my seat/ }).count()), "a stranger with the link can't cancel it");
+    say(!(await stranger.locator("main form").count()), "a stranger with the link can't change it");
     await stranger.context().close();
     await go(fresh, `/pass/${mine.code}`);
     say(await fresh.locator("svg").first().isVisible(), "the pass opens with its QR code");
-    await fresh.getByText("I can’t come").or(fresh.getByText("I can't come")).first().click();
-    await fresh.getByRole("button", { name: "Yes, give up my seat" }).click();
-    say(await until(async () => (await place("test-member-web@kiit.ac.in")).status === "going"), "cancelling moves the waitlist up");
+    say(!(await fresh.locator("main form, main details").count()), "and nothing on it gives the seat back");
+    // The event's team can still free a seat.
+    const [{ id }] = await sql`select id from events where slug = ${slug}`;
+    await go(lead, `/dashboard/events/${id}?q=${encodeURIComponent(person)}`);
+    await lead.locator("details summary", { hasText: "More" }).first().click();
+    await lead.getByRole("button", { name: /^Cancel RSVP/ }).click();
+    await lead.getByRole("button", { name: "Cancel their RSVP" }).click();
+    say(await until(async () => (await place("test-member-web@kiit.ac.in")).status === "going"), "the team frees a seat, and the waitlist moves up");
   });
   await step("the door", async () => {
     const { code } = await place("test-member-web@kiit.ac.in");

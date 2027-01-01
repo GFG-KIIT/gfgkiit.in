@@ -10,7 +10,7 @@ One page for whoever has the site now. Setting it up is in [SETUP.md](SETUP.md),
 |---|---|
 | Core team | **Messages:** every new one gets an owner. Photo takedowns first, the same day. |
 | Domain leads | **People:** answer whoever applied to your domain. The president and vice president catch what's left. |
-| Events head | **Events:** next event published, dates and room right. **Photos:** last event's album is up. |
+| Events head | **Events:** next event ready and live, dates and room right. **Photos:** last event's album is up. |
 | Tech | In Vercel under **Observability > Schedules > Cron Jobs**, last night's run is green. |
 
 ## Every month (tech)
@@ -38,6 +38,16 @@ The site writes to **the chapter only**: a mail for each message from the contac
 Delete a downloaded file when you're done. The site can't.
 
 If the chapter ever pays for more mail, set `MAIL_PEOPLE=1` and a higher `MAIL_DAILY_LIMIT` in Vercel. Then the site sends passes, reminders, results and certificates by itself.
+
+## Putting an event on the site
+
+A new event is **hidden**: only the team sees it, and **Preview its page** shows it as visitors will. The **Live** switch in **Events**, in the list or on the event's own page, puts it on the site and opens its RSVPs at once.
+
+- **An event for the whole chapter** goes live by the president's switch only. Nobody else has it.
+- **A domain's own event** is switched by whoever runs that domain's events.
+- **Switched off again**, it disappears from the site. That works until somebody books. After that, cancel it if it isn't happening.
+
+**A seat is final.** Whoever books, comes: nobody can give a seat back on the site, and the form says so before they book. If someone writes to you with a good reason, free their seat on the event's page: **More > Cancel RSVP**. People on the waitlist can leave it themselves, and deleting an account still frees its seats.
 
 ## When something is wrong
 

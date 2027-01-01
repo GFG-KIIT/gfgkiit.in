@@ -18,6 +18,7 @@ const zone = "Asia/Kolkata";
 const day = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: zone });
 const long = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: zone });
 const month = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: zone });
+const onlyYear = new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: zone });
 const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: zone });
 
 export const formatDay = (iso: string) => day.format(new Date(iso));
@@ -26,9 +27,10 @@ export const formatLongDate = (iso: string) => long.format(new Date(iso));
 export const formatTime = (iso: string) => time.format(new Date(iso)).replace(":00", "").toLowerCase();
 export const formatEventDate = (iso: string) => `${formatDay(iso)}, ${formatTime(iso)}`;
 
-/** As much of the date as we know: "January 2024", "12 to 14 March 2021", "30 October to 2 November 2026" or "8 September 2024". */
+/** As much of the date as we know: "2025", "January 2024", "12 to 14 March 2021", "30 October to 2 November 2026" or "8 September 2024". */
 export function formatWhen(e: Pick<ChapterEvent, "startsAt" | "endsAt" | "precision">) {
   const start = new Date(e.startsAt), end = new Date(e.endsAt);
+  if (e.precision === "year") return onlyYear.format(start);
   if (e.precision === "month") return month.format(start);
   const [from, to] = [long.format(start), long.format(end)];
   // With only the start known, the end is a guess.
@@ -37,8 +39,11 @@ export function formatWhen(e: Pick<ChapterEvent, "startsAt" | "endsAt" | "precis
   return `${to.endsWith(` ${name} ${year}`) ? date : to.endsWith(year) ? `${date} ${name}` : from} to ${to}`;
 }
 
+/** The same for a `datetime` attribute, so it never gives away a day we made up. */
+export const dateAttribute = (e: Pick<ChapterEvent, "startsAt" | "precision">) => e.startsAt.slice(0, e.precision === "year" ? 4 : e.precision === "month" ? 7 : 10);
+
 /** For one line of text: the date and time, or only as much of the date as we know. */
-export const formatNext = (e: Pick<ChapterEvent, "startsAt" | "endsAt" | "precision">) => (e.precision === "day" || e.precision === "month" ? formatWhen(e) : formatEventDate(e.startsAt));
+export const formatNext = (e: Pick<ChapterEvent, "startsAt" | "endsAt" | "precision">) => (e.precision && e.precision !== "start" ? formatWhen(e) : formatEventDate(e.startsAt));
 
 export const domainName = (slug?: string) => domains.find((d) => d.slug === slug)?.name;
 /** First and last: "Simran Kaur Bedi" is SB, "Asha" is A. */

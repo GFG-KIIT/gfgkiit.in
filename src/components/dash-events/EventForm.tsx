@@ -63,7 +63,7 @@ export function EventForm({ action, id, seen, state, defaults, stops, domains, d
       buttons={state === "new" ? (
         <>
           <SubmitButton name="then" value="draft">Save as a draft</SubmitButton>
-          <SubmitButton name="then" value="publish" look="clear" sending="Publishing">Publish now</SubmitButton>
+          <SubmitButton name="then" value="publish" look="clear" sending="Publishing">Save and go live</SubmitButton>
         </>
       ) : undefined}
       also={<ButtonLink look="quiet" href={back}>{state === "new" ? "Cancel" : "Back to the event"}</ButtonLink>}
@@ -133,7 +133,7 @@ export function EventForm({ action, id, seen, state, defaults, stops, domains, d
             name="precision"
             optional
             pick="The exact start and end"
-            options={[{ value: "start", label: "The start, but not the end" }, { value: "day", label: "Only the day" }, { value: "month", label: "Only the month" }]}
+            options={[{ value: "start", label: "The start, but not the end" }, { value: "day", label: "Only the day" }, { value: "month", label: "Only the month" }, { value: "year", label: "Only the year, for a past event" }]}
             hint="The site shows only as much as you know. Pick any time for the part you don't."
           />
         </section>

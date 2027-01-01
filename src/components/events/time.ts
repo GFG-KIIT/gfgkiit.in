@@ -27,6 +27,8 @@ export const kinds: Record<EventKind, [one: string, many: string]> = {
   contest: ["Contest", "Contests"],
   talk: ["Talk", "Talks"],
   fest: ["Fest", "Fests"],
+  orientation: ["Orientation", "Orientations"],
+  recruitment: ["Recruitment drive", "Recruitment drives"],
 };
 /** Booking can stop before the event does. The event's own page and the database check again; this only picks a label. */
 export const rsvpClosed = (e: ChapterEvent, now: number) => Boolean(e.rsvpClosesAt && Date.parse(e.rsvpClosesAt) <= now);

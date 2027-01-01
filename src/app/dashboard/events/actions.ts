@@ -30,6 +30,7 @@ function siteChanged() {
 function saveError(error: unknown, values: Record<string, string>): ActionState {
   const why = reason(error);
   if (why === "duplicate") return failed("Not saved. Another event already has that address.", values, { slug: "Another event already has this address. Add the year or a number to yours." });
+  if (why === "president_only") return failed("Not saved. An event for the whole chapter goes live by the president's switch, and can't change hands before that. Save it as a draft for the whole chapter.", values);
   if (why === "not_your_domain" || why === "not_allowed") return failed("Not saved. You can only run events for your own domain.", values);
   if (why === "invalid") return failed("Not saved. Something in the form doesn't fit. Check the longer fields and the dates.", values);
   return failed("Not saved. Try again in a moment.", values);
@@ -147,7 +148,7 @@ export async function copyEvent(_: ActionState, data: FormData): Promise<ActionS
     id = await asMe(async (tx) => {
       const make = (address: string) => tx<{ id: string }[]>`insert into events ${tx({
         slug: address, title, kind: old.kind, domain: core ? old.domain : me.domain,
-        starts_at: moved(old.startsAt), ends_at: moved(old.endsAt), rsvp_closes_at: old.rsvpClosesAt && moved(old.rsvpClosesAt), precision: old.precision,
+        starts_at: moved(old.startsAt), ends_at: moved(old.endsAt), rsvp_closes_at: old.rsvpClosesAt && moved(old.rsvpClosesAt), precision: old.precision === "year" ? "day" : old.precision,
         venue: old.venue, summary: old.summary, details: old.details, bring: old.bring, schedule: tx.json(old.schedule.map((s) => ({ ...s, at: local(s.at) }))),
         seats: old.seats, state: "draft",
       })} on conflict (slug) do nothing returning id`;
@@ -168,23 +169,25 @@ export async function copyEvent(_: ActionState, data: FormData): Promise<ActionS
   redirect(`${home(id)}/edit`);
 }
 
+const PRESIDENT = "Only the president switches whole-chapter events on or off.";
+/** The switch turned on: everyone sees the event, and can book. The database checks that whoever pressed it may. */
 export async function publishEvent(_: ActionState, data: FormData): Promise<ActionState> {
   const id = text(data, "id"), event = await loadEvent(id);
   if (!event) return refused();
   try {
     const rows = await asMe((tx) => tx`update events set state = 'published' where id = ${id} and state = 'draft' returning id`);
-    if (!rows.length) return failed("This one isn't a draft any more. Reload the page.");
-  } catch {
-    return failed("It wasn't published. Try again.");
+    if (!rows.length) return failed("It's already live, or it was cancelled. Reload the page.");
+  } catch (error) {
+    return failed(reason(error) === "president_only" ? PRESIDENT : "It didn't go live. Try again.");
   }
   siteChanged();
   revalidatePath("/dashboard", "layout");
-  if (event.over) return ok("Published. It's on the site with the past events.");
-  if (event.closed) return ok("Published. It's on the site, but its RSVPs have already closed. To open them, change the closing time under Edit.");
-  return ok("Published. It's on the site, and RSVPs are open.");
+  if (event.over) return ok("It's live, with the past events.");
+  if (event.closed) return ok("It's live for everyone, but its RSVPs have already closed. To open them, change the closing time under Edit.");
+  return ok("It's live. Everyone can see it, and RSVPs are open.");
 }
 
-/** Back to a draft, only while nobody holds a place. The lock is the one booking takes, so nobody can slip in between. */
+/** The switch turned off: back to a draft, only while nobody holds a place. The lock is the one booking takes, so nobody can slip in between. */
 export async function unpublishEvent(_: ActionState, data: FormData): Promise<ActionState> {
   const id = text(data, "id"), event = await loadEvent(id);
   if (!event) return refused();
@@ -197,14 +200,14 @@ export async function unpublishEvent(_: ActionState, data: FormData): Promise<Ac
       await tx`update events set state = 'draft' where id = ${id}`;
       return "done";
     });
-    if (result === "gone") return failed("This event isn't published any more. Reload the page.");
-    if (result === "booked") return failed("Someone has already booked a seat, so it can't go back to a draft. Cancel it instead, and they'll be told.");
-  } catch {
-    return failed("It's still published. Try again.");
+    if (result === "gone") return failed("It isn't live any more. Reload the page.");
+    if (result === "booked") return failed("People have booked, so it can't be hidden any more: their passes would stop working. If it isn't happening, cancel it instead.");
+  } catch (error) {
+    return failed(reason(error) === "president_only" ? PRESIDENT : "It's still live. Try again.");
   }
   siteChanged();
   revalidatePath("/dashboard", "layout");
-  return ok("It's a draft again, and off the site.");
+  return ok("It's hidden. Only the team sees it now.");
 }
 
 export async function cancelEvent(_: ActionState, data: FormData): Promise<ActionState> {

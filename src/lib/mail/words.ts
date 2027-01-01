@@ -40,10 +40,10 @@ const domainOf = (slug: string) => domains.find((d) => d.slug === slug)?.name ??
 const isAddress = (s: string) => /^[^\s@,;:<>()"]+@[^\s@,;:<>()"]+\.[^\s@,;:<>()".]{2,}$/.test(s);
 
 /** `precision` is set when a time is only roughly known. Then the mail says the day and no more. */
-type Pass = PassFacts & { precision?: "start" | "day" | "month" | null };
+type Pass = PassFacts & { precision?: "start" | "day" | "month" | "year" | null };
 export function whenOf(f: Pick<Pass, "startsAt" | "endsAt" | "precision">) {
   const [from, to] = [formatDay(f.startsAt), formatDay(f.endsAt)];
-  if (f.precision === "month") return formatWhen({ ...f, precision: "month" });
+  if (f.precision === "month" || f.precision === "year") return formatWhen({ ...f, precision: f.precision });
   if (f.precision === "day") return from === to ? from : `${from} to ${to}`;
   if (f.precision === "start") return `${from}, ${formatTime(f.startsAt)}`;
   return from === to ? `${from}, ${formatTime(f.startsAt)} to ${formatTime(f.endsAt)}` : `${from}, ${formatTime(f.startsAt)} to ${to}, ${formatTime(f.endsAt)}`;
@@ -60,26 +60,26 @@ const calendar = (f: Pass) => {
 const dayNumber = (when: string | number) => Math.floor((new Date(when).getTime() + 5.5 * 3600_000) / 86_400_000);
 const howSoon = (startsAt: string, now: number) => ["Today", "Tomorrow"][dayNumber(startsAt) - dayNumber(now)] ?? formatDay(startsAt);
 
-const booked = "You're getting this because this address was used to book a seat. If that wasn't you, open the pass and cancel it.";
+const booked = "You're getting this because this address was used to book a seat. If that wasn't you, reply to this mail and we'll take you off the list.";
 const applied = "You're getting this because you applied to join us.";
 const secret = "Keep the link to yourself. Whoever has it holds your seat.";
 
 const words: { [K in MailKind]: (f: Mails[K], now: number) => Mail } = {
   rsvp_going: (f: Pass) => ({
     subject: `You're in: ${f.title}`, preview: `${whenOf(f)}. Your pass is inside.`, hello: hello(f.name), why: booked, attach: calendar(f),
-    parts: [{ p: "Your seat is saved. Open your pass at the door and we'll scan it." }, ticket(f), { button: "Open your pass", href: page.pass(f.code) }, { p: "Can't make it? Cancel from the same page, so someone else can have your seat." }, { p: secret }],
+    parts: [{ p: "Your seat is saved. Open your pass at the door and we'll scan it." }, ticket(f), { button: "Open your pass", href: page.pass(f.code) }, { p: "We've kept this seat for you, so please come." }, { p: secret }],
   }),
   rsvp_waitlist: (f: Pass) => ({
     subject: `You're on the waitlist: ${f.title}`, preview: "It's full right now. We'll mail you if a seat opens up.", hello: hello(f.name), why: booked,
-    parts: [{ p: "Every seat is taken, so you're on the waitlist. When one opens up, it goes to whoever has waited longest, and we'll mail you if that's you." }, ticket(f), { button: "See where you stand", href: page.pass(f.code) }, { p: "Changed your mind? Cancel from the same page." }],
+    parts: [{ p: "Every seat is taken, so you're on the waitlist. When one opens up, it goes to whoever has waited longest, and we'll mail you if that's you." }, ticket(f), { button: "See where you stand", href: page.pass(f.code) }, { p: "Changed your mind? You can leave the waitlist from the same page. Once a seat is yours, it stays yours." }],
   }),
   rsvp_promoted: (f: Pass) => ({
     subject: `A seat opened up: ${f.title}`, preview: `It's yours. ${whenOf(f)}.`, hello: hello(f.name), why: booked, attach: calendar(f),
-    parts: [{ p: "You were on the waitlist. A seat opened up, and it's yours." }, ticket(f), { button: "Open your pass", href: page.pass(f.code) }, { p: "Can't come any more? Please cancel from the same page, so the next person gets it." }, { p: secret }],
+    parts: [{ p: "You were on the waitlist. A seat opened up, and it's yours." }, ticket(f), { button: "Open your pass", href: page.pass(f.code) }, { p: "We've kept it for you, so please come." }, { p: secret }],
   }),
   rsvp_reminder: (f: Pass, now) => ({
     subject: `${howSoon(f.startsAt, now)}: ${f.title}`, preview: `${whenOf(f)}${f.venue ? `, ${f.venue}` : ""}.`, hello: hello(f.name), why: booked, attach: calendar(f),
-    parts: [{ p: "This one is close, and you have a seat." }, ticket(f), { button: "Open your pass", href: page.pass(f.code) }, { p: "Not coming? Cancel from the same page, so someone else can come." }],
+    parts: [{ p: "This one is close, and you have a seat." }, ticket(f), { button: "Open your pass", href: page.pass(f.code) }],
   }),
   event_cancelled: (f: Pass) => ({
     subject: `Cancelled: ${f.title}`, preview: "This event isn't happening. You don't have to do anything.", hello: hello(f.name), why: "You're getting this because this address was used to book a seat.",
@@ -89,7 +89,7 @@ const words: { [K in MailKind]: (f: Mails[K], now: number) => Mail } = {
     const waiting = f.status === "waitlist";
     return {
       subject: `New time or place: ${f.title}`, preview: `${whenOf(f)}${f.venue ? `, ${f.venue}` : ""}.`, hello: hello(f.name), why: booked, attach: waiting ? undefined : calendar(f),
-      parts: [{ p: `We've changed when or where this happens. This is how it stands now, so forget what an earlier mail said. ${waiting ? "You're still on the waitlist." : "You still have your seat, and your pass still works."}` }, ticket(f), { button: waiting ? "See where you stand" : "Open your pass", href: page.pass(f.code) }, { p: "Can't make it any more? Cancel from the same page, so someone else can come." }],
+      parts: [{ p: `We've changed when or where this happens. This is how it stands now, so forget what an earlier mail said. ${waiting ? "You're still on the waitlist." : "You still have your seat, and your pass still works."}` }, ticket(f), { button: waiting ? "See where you stand" : "Open your pass", href: page.pass(f.code) }, { p: waiting ? "You can leave the waitlist from the same page." : "Is the new time or place a problem? Reply to this mail." }],
     };
   },
   contact_team: (f) => {

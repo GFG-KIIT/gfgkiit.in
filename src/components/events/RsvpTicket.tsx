@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BotCheck } from "@/components/contact/BotCheck";
 import { useSend } from "@/components/contact/useSend";
-import { CancelPlace } from "@/components/pass/PassForms";
+import { LeaveLine } from "@/components/pass/PassForms";
 import { Button, ButtonLink, Field, SelectField } from "@/components/site/ui";
 import { firstName } from "@/lib/account";
 import { type FormState, idle } from "@/lib/forms";
@@ -75,6 +75,7 @@ export function RsvpTicket({ printed, who, place, left = null, seats, team, emai
             </SelectField>
           )}
           {who.kind !== "person" && <BotCheck siteKey={null} state={state} />}
+          {who.kind !== "demo" && <p className={s.going}>Book only if you&apos;re coming. Once a seat is yours, you can&apos;t give it back.</p>}
           <div className={s.send}>
             <Button type="submit" aria-disabled={pending}>{pending ? "Sending…" : full ? "Join the waitlist" : "RSVP"}</Button>
             {left !== null && <SeatsLeft left={left} seats={seats} />}
@@ -111,7 +112,7 @@ function Booked({ place, slug }: { place: Place; slug: string }) {
     <>
       <h3 className="t-title">You&apos;re on the waitlist, {firstName(name)}.</h3>
       <p className="t-lead">Every seat is taken. When one frees up, it goes to whoever has waited longest. {mailOn ? "We'll mail you if that's you, and this page will show your code." : "If that's you, this page will show your code, so look in again."}</p>
-      <CancelPlace code={code} waiting />
+      <LeaveLine code={code} />
     </>
   );
   return (
@@ -122,7 +123,6 @@ function Booked({ place, slug }: { place: Place; slug: string }) {
         <ButtonLink href={`/pass/${code}`} prefetch={false}>Open your pass</ButtonLink>
         {calendar && <a className={s.text} href={`/events/${slug}/event.ics`} download>Add to calendar</a>}
       </div>
-      {!checkedIn && <CancelPlace code={code} />}
     </>
   );
 }

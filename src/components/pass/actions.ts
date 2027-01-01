@@ -7,27 +7,28 @@ import { asMe } from "@/lib/session";
 import { afterwards } from "./after";
 import { looksLikeCode } from "./live";
 
-const cantCancel: Record<string, string> = {
+const cantLeave: Record<string, string> = {
   unknown_pass: "This pass doesn't work any more. Open the newest one from your mail.",
-  event_closed: "This event is over, so there's no seat left to give up.",
-  already_checked_in: "You're already checked in, so your seat is used.",
-  sign_in_needed: "You've been signed out. Sign in to give up your seat.",
-  not_allowed: "Only the person who booked this can give it up, or the team running the event.",
+  event_closed: "This event is over, so there's no line to leave.",
+  already_checked_in: "You're already checked in.",
+  sign_in_needed: "You've been signed out. Sign in to leave the waitlist.",
+  seat_is_final: "You've just moved up, so you have a seat now. Reload the page to see your pass.",
+  not_allowed: "Only the person this belongs to can leave the waitlist.",
 };
 
-/** The database decides: the person it belongs to, or the event's team. */
-export async function cancelPass(_: ActionState, data: FormData): Promise<ActionState> {
+/** For the waitlist only. The database refuses to take a seat back from the person who has it. */
+export async function leaveLine(_: ActionState, data: FormData): Promise<ActionState> {
   const code = String(data.get("code"));
-  if (!looksLikeCode(code)) return failed(cantCancel.unknown_pass);
+  if (!looksLikeCode(code)) return failed(cantLeave.unknown_pass);
   let eventId: string;
   try {
     [{ eventId }] = await asMe((tx) => tx<{ eventId: string }[]>`select event_id as "eventId" from app.cancel_rsvp(${code})`);
   } catch (error) {
-    return failed(cantCancel[reason(error)] ?? "Something broke on our side, and your seat is still yours. Try once more.");
+    return failed(cantLeave[reason(error)] ?? "Something broke on our side, and you're still in the line. Try once more.");
   }
   afterwards(eventId);
   refresh();
-  return ok("Your seat is free for someone else.");
+  return ok("You're off the waitlist.");
 }
 
 const atTheDoor: Record<string, string> = {

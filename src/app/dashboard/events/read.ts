@@ -2,8 +2,8 @@ import { text, toLines } from "@/components/dash/helpers";
 import { slugFrom } from "@/components/dash-events/slug";
 import type { EventStop } from "@/content/types";
 
-const kinds = ["workshop", "contest", "talk", "hackathon", "fest"];
-const precisions = ["start", "day", "month"];
+const kinds = ["workshop", "contest", "talk", "hackathon", "fest", "orientation", "recruitment"];
+const precisions = ["start", "day", "month", "year"];
 const DAY = 864e5;
 const time = (iso: string) => (/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+05:30$/.test(iso) ? Date.parse(iso) : NaN);
 
@@ -41,6 +41,7 @@ export function readEvent(data: FormData) {
   if (Number.isNaN(to)) say("ends", "Say when it ends, date and time.");
   else if (to <= from) say("ends", "This is before it starts. Pick a later time.");
   else if (to - from > 31 * DAY) say("ends", "That's more than a month long. Check the dates.");
+  if (precision === "year" && to > Date.now()) say("precision", "Only the year is enough for a past event. For one that's coming up, give at least the month.");
   if (closes && Number.isNaN(closing)) say("closes", "Pick a date and a time, or clear both.");
   else if (closing > to) say("closes", "This is after the event ends. Pick an earlier time.");
 

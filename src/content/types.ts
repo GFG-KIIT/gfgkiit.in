@@ -14,7 +14,7 @@ export type Domain = {
   firstBuild: string;
 };
 
-export type EventKind = "workshop" | "contest" | "talk" | "hackathon" | "fest";
+export type EventKind = "workshop" | "contest" | "talk" | "hackathon" | "fest" | "orientation" | "recruitment";
 export type EventStop = { /** ISO 8601 with the +05:30 offset. */ at: string; title: string; note: string };
 export type ChapterEvent = {
   slug: string;
@@ -24,8 +24,8 @@ export type ChapterEvent = {
   /** ISO 8601 with the +05:30 offset. */
   startsAt: string;
   endsAt: string;
-  /** How much of the date is known. Leave it out when both times are real. "start" means the end time isn't known. */
-  precision?: "start" | "day" | "month";
+  /** How much of the date is known. Leave it out when both times are real. "start" means the end time isn't known. "year" is for past events only, and the day and month in `startsAt` are then just a place in the order. */
+  precision?: "start" | "day" | "month" | "year";
   venue?: string;
   summary: string;
   /** Short paragraphs for the event's own page, and for its album afterwards. */

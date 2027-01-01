@@ -1,7 +1,7 @@
 import { Near } from "@/components/site/Near";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { domainName, formatTime, formatWhen, type ChapterEvent } from "@/lib/content";
+import { dateAttribute, domainName, formatTime, formatWhen, type ChapterEvent } from "@/lib/content";
 import { tear } from "./tear";
 import { dateParts, hourOfDay, hoursLong, howLong, kinds } from "./time";
 import s from "./ticket.module.css";
@@ -81,7 +81,7 @@ export function TornTicket({ event, photos }: { event: ChapterEvent; photos: num
         <p className={s.meta}>{kinds[event.kind][0]}{event.venue && `, ${event.venue}`}</p>
       </div>
       <div className={s.stub}>
-        <p className={s.held}><time dateTime={event.startsAt.slice(0, event.precision === "month" ? 7 : 10)}>{short}</time></p>
+        <p className={s.held}><time dateTime={dateAttribute(event)}>{short}</time></p>
         <p>
           <Link className={s.go} href={`/memories/${event.slug}`}>See the memories<span className="sr-only"> of {event.title}</span></Link>
           <small>{photos ? `${photos} ${photos === 1 ? "photo" : "photos"}` : event.link?.label === "Watch the recording" ? "A recording, no photos yet" : "No photos yet"}</small>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Clock } from "@/components/events/Clock";
 import { monthsSince, yearOf } from "@/components/events/time";
 import { ButtonLink } from "@/components/site/ui";
-import { formatNext, formatWhen, site, type ChapterEvent } from "@/lib/content";
+import { dateAttribute, formatNext, formatWhen, site, type ChapterEvent } from "@/lib/content";
 import s from "./timeline.module.css";
 
 /** Every finished event on one clock, oldest first. `next` is the soonest upcoming one, if there is one, and `open` says it still takes RSVPs. */
@@ -16,7 +16,7 @@ export function Timeline({ past, next, open }: { past: ChapterEvent[]; next?: Ch
         <div className={`wrap ${s.grid}`}>
           <div className={s.intro}>
             <h2 id="timeline-title" className="t-title">Our clock started in {year}</h2>
-            <p className="t-lead">One turn is one year. Scroll, and it runs through everything we&apos;ve held.</p>
+            <p className="t-lead">One turn is one year. Scroll, and it runs through everything we&apos;ve held.{events.some((e) => e.precision === "year") && " Where we give only a year, the stops are just spaced out around it."}</p>
           </div>
           {/* The clock is drawn at the first stop and stays readable if its script never runs. */}
           <div className={s.clock}>
@@ -25,7 +25,7 @@ export function Timeline({ past, next, open }: { past: ChapterEvent[]; next?: Ch
           <ol id="held" className={s.stops}>
             {events.map((e) => (
               <li key={e.slug}>
-                <time dateTime={e.startsAt.slice(0, e.precision === "month" ? 7 : 10)}>{formatWhen(e)}</time>
+                <time dateTime={dateAttribute(e)}>{formatWhen(e)}</time>
                 <h3><Link href={`/memories/${e.slug}`}>{e.title}</Link></h3>
                 <p>{e.summary}</p>
               </li>

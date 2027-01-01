@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { ButtonLink, ConfirmButton, DataTable, Empty, Fact, FactRow, InlineAction, LinkTabs, Note, PageHead, Pager, Pairs, Panel, SearchBox, Status, Toolbar, oneParam, pageParam, showDay, showTime, showWhen } from "@/components/dash";
+import { ButtonLink, ConfirmButton, DataTable, Empty, Fact, FactRow, InlineAction, LinkTabs, Note, PageHead, Pager, Pairs, Panel, SearchBox, Status, Switch, Toolbar, oneParam, pageParam, showDay, showTime, showWhen } from "@/components/dash";
 import styles from "@/components/dash-events/events.module.css";
 import { PastEnd } from "@/components/dash-people/PastEnd";
 import { UpcomingTicket } from "@/components/events/Ticket";
@@ -10,7 +10,7 @@ import { domainName } from "@/lib/content";
 import { wired } from "@/lib/env";
 import { asMe, requireRoom } from "@/lib/session";
 import { cancelEvent, cancelPlace, checkInByHand, copyToSheet, deleteDraft, publishEvent, undoCheckIn, unpublishEvent, wipePlace } from "../actions";
-import { asTicket, like, loadCounts, loadEvent, loadUntold, type Counts, type EventRow } from "../data";
+import { asTicket, like, loadCounts, loadEvent, loadUntold, mayTurn, type Counts, type EventRow } from "../data";
 
 const PER = 50;
 type Rsvp = { id: string; name: string; email: string | null; year: string | null; branch: string | null; team: string | null; status: "going" | "waitlist" | "cancelled"; in: Date | null; total: number };
@@ -36,12 +36,19 @@ export default async function EventPage({ params, searchParams }: PageProps<"/da
         actions={
           <>
             {live && <ButtonLink href={`/dashboard/scan?event=${id}`} look={event.today ? "solid" : "clear"}>Scan passes</ButtonLink>}
-            {draft && <InlineAction action={publishEvent} fields={{ id }} look="solid" small={false} sending="Publishing">Publish</InlineAction>}
+            {state !== "cancelled" && !over && <ButtonLink look="clear" href={`/events/${event.slug}/preview`}>Preview its page</ButtonLink>}
             {state !== "cancelled" && <ButtonLink look="clear" href={`/dashboard/events/${id}/edit`}>Edit</ButtonLink>}
             {!draft && !(over && state === "cancelled") && <ButtonLink look="clear" href={over ? `/memories/${event.slug}` : `/events/${event.slug}`}>See it on the site</ButtonLink>}
           </>
         }
       />
+      {state !== "cancelled" && (!over || draft) && (
+        <Panel title="Live on the site" line={mayTurn(me, event)
+          ? draft ? "Hidden. Only the team sees it. Switch it on, and everyone can see it and book." : counts.going + counts.waiting ? "Everyone sees it. People have booked, so it can't be hidden any more." : "Everyone sees it. You can hide it again until somebody books."
+          : draft ? "Hidden. The president switches whole-chapter events on." : "Everyone sees it. The president switched it on."}>
+          {mayTurn(me, event) ? <Switch on={!draft} action={draft ? publishEvent : unpublishEvent} fields={{ id }} label="Live on the site" words={["Live", "Hidden"]} /> : <Status tone={draft ? undefined : "good"}>{draft ? "Hidden" : "Live"}</Status>}
+        </Panel>
+      )}
       {state === "cancelled" && (!over || untold.length > 0) && (
         <Note tone="bad">
           Cancelled. {!untold.length ? (wired.mailsPeople() ? "Everyone who had a seat or was waiting gets a mail." : "Nobody had booked, so there's nobody to tell.") : <>
@@ -51,18 +58,18 @@ export default async function EventPage({ params, searchParams }: PageProps<"/da
         </Note>
       )}
       {draft ? <About event={event} /> : <Rsvps event={event} counts={counts} core={atLeast(me.access, "core")} params={await searchParams} />}
-      <Rare event={event} counts={counts} />
+      <Rare event={event} counts={counts} turns={mayTurn(me, event)} />
     </>
   );
 }
 
 const Line = ({ event: e }: { event: EventRow }) => (
   <>
-    {e.precision === "month" || e.precision === "day" ? showDay(e.startsAt) : `${showWhen(e.startsAt)} to ${showDay(e.startsAt) === showDay(e.endsAt) ? showTime(e.endsAt) : showWhen(e.endsAt)}`}
+    {e.precision === "year" ? showDay(e.startsAt).split(/\s/).at(-1) : e.precision === "month" || e.precision === "day" ? showDay(e.startsAt) : `${showWhen(e.startsAt)} to ${showDay(e.startsAt) === showDay(e.endsAt) ? showTime(e.endsAt) : showWhen(e.endsAt)}`}
     {e.venue && `, ${e.venue}`}
     {/* A draft says it further down, and once it's over or called off nobody asks. */}
     {e.state === "published" && !e.over && (e.closed ? ". RSVPs have closed." : e.rsvpClosesAt && `. RSVPs close ${showWhen(e.rsvpClosesAt)}.`)}{" "}
-    {e.state === "draft" ? <Status>Draft</Status> : e.state === "cancelled" ? <Status tone="bad">Cancelled</Status> : e.over ? <Status>Over</Status> : e.today ? <Status tone="good">Today</Status> : <Status tone="good">On the site</Status>}
+    {e.state === "draft" ? <Status>Hidden</Status> : e.state === "cancelled" ? <Status tone="bad">Cancelled</Status> : e.over ? <Status>Over</Status> : e.today ? <Status tone="good">Today</Status> : <Status tone="good">Live</Status>}
   </>
 );
 
@@ -208,14 +215,14 @@ const About = ({ event: e }: { event: EventRow }) => (
 const paragraphs = (lines: string[]) => <div className={styles.paragraphs}>{lines.map((line, i) => <p key={i}>{line}</p>)}</div>;
 
 /** What happens once in a while, away from the buttons people press all evening. */
-function Rare({ event: e, counts }: { event: EventRow; counts: Counts }) {
+function Rare({ event: e, counts, turns }: { event: EventRow; counts: Counts; /** May they hide it? */ turns: boolean }) {
   const fields = { id: e.id }, booked = counts.going + counts.waiting;
   const items: { title: string; line: string; button: ReactNode }[] = [
     { title: "Run it again", line: "A new draft with the same words, seats and running order.", button: <ButtonLink look="clear" small href={`/dashboard/events/${e.id}/copy`}>Copy this event</ButtonLink> },
   ];
-  if (e.state === "published" && !booked) items.push({
+  if (e.state === "published" && e.over && !booked && turns) items.push({
     title: "Take it off the site", line: "It becomes a draft again. Possible only while nobody has booked.",
-    button: <ConfirmButton action={unpublishEvent} fields={fields} small bad={false} label="Unpublish" title={`Unpublish ${e.title}?`} what="It disappears from the site and goes back to your drafts. Links people already shared stop working until you publish it again." confirm="Unpublish it" keep="Leave it up" />,
+    button: <ConfirmButton action={unpublishEvent} fields={fields} small bad={false} label="Hide it" title={`Hide ${e.title}?`} what="It disappears from the site, and only the team sees it. Links people already shared stop working until it's live again." confirm="Hide it" keep="Leave it up" />,
   });
   if (e.state === "published" && !e.over) items.push({
     title: "Call it off", line: "It stays on the site, marked as cancelled, so nobody turns up to an empty hall.",

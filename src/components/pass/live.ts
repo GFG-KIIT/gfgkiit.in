@@ -30,7 +30,7 @@ export async function getMyPlace(eventId: string) {
 export const looksLikeCode = (code: string) => /^[0-9a-f]{32}$/.test(code);
 export type Pass = {
   eventId: string; name: string; status: "going" | "waitlist" | "cancelled"; checkedInAt: string | null;
-  title: string; slug: string; startsAt: string; endsAt: string; precision: "start" | "day" | "month" | null; venue: string | null; calledOff: boolean; over: boolean;
+  title: string; slug: string; startsAt: string; endsAt: string; precision: "start" | "day" | "month" | "year" | null; venue: string | null; calledOff: boolean; over: boolean;
 };
 /** asSystem, because whoever holds the code may see the pass, signed in or not. The code is 122 random bits. No email comes back, and cleared passes don't open. */
 export async function getPass(code: string): Promise<Pass | null> {

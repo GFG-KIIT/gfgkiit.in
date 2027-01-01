@@ -10,7 +10,7 @@ export type AlbumRow = {
   slug: string;
   startsAt: Date | null;
   endsAt: Date | null;
-  precision: "start" | "day" | "month" | null;
+  precision: "start" | "day" | "month" | "year" | null;
   dateLabel: string | null;
   place: string | null;
   state: "draft" | "published" | "cancelled";

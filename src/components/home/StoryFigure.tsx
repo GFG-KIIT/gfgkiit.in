@@ -11,13 +11,15 @@ import y2021 from "@/components/metal/stills/story-2021.webp";
 import y2022 from "@/components/metal/stills/story-2022.webp";
 import y2023 from "@/components/metal/stills/story-2023.webp";
 import y2024 from "@/components/metal/stills/story-2024.webp";
+import y2025 from "@/components/metal/stills/story-2025.webp";
+import y2026 from "@/components/metal/stills/story-2026.webp";
 import now from "@/components/metal/stills/story-now.webp";
 
 /** What a phone shows: the same figures, photographed by scripts/stills.mjs. The live one runs eight filters over half the screen. */
-const photos: Record<string, typeof now> = { "2020": y2020, "2021": y2021, "2022": y2022, "2023": y2023, "2024": y2024 };
+const photos: Record<string, typeof now> = { "2020": y2020, "2021": y2021, "2022": y2022, "2023": y2023, "2024": y2024, "2025": y2025, "2026": y2026 };
 
 /** The years scripts/stills.mjs filmed. */
-const FILMED = "2020,2021,2022,2023,2024,Now";
+const FILMED = "2020,2021,2022,2023,2024,2025,2026,Now";
 const figure = (year: string) => figures[year] ?? figures.Now;
 /** power3.inOut */
 const pour = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);

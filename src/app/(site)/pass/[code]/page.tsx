@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import ticket from "@/components/events/ticket.module.css";
 import { getPass, type Pass } from "@/components/pass/live";
 import s from "@/components/pass/pass.module.css";
-import { CancelPlace, CheckIn } from "@/components/pass/PassForms";
+import { CheckIn, LeaveLine } from "@/components/pass/PassForms";
 import { Qr } from "@/components/pass/Qr";
 import { formatDay, formatEventDate, formatTime, formatWhen } from "@/lib/content";
 import { asMe, getMe } from "@/lib/session";
@@ -75,9 +75,9 @@ export default async function PassPage({ params }: PageProps<"/pass/[code]">) {
         }</p>
         {current && pass.status === "going" && !pass.precision && <a href={`/events/${pass.slug}/event.ics`} download>Add to calendar</a>}
         {pass.over && !pass.calledOff ? <Link href={`/memories/${pass.slug}`}>See its page in our memories</Link> : <Link href={pass.calledOff ? "/events" : `/events/${pass.slug}`}>{pass.calledOff ? "See what else is on" : "About this event"}</Link>}
-        {current && !pass.checkedInAt && (mine || runs
-          ? <CancelPlace code={code} waiting={pass.status === "waitlist"} />
-          : !me && <Link href={`/sign-in?next=${encodeURIComponent(`/pass/${code}`)}`} prefetch={false}>{pass.status === "waitlist" ? "Sign in to leave the waitlist" : "Can't come? Sign in to give up this seat"}</Link>)}
+        {current && pass.status === "waitlist" && (mine
+          ? <LeaveLine code={code} />
+          : !me && <Link href={`/sign-in?next=${encodeURIComponent(`/pass/${code}`)}`} prefetch={false}>Sign in to leave the waitlist</Link>)}
       </div>
     </main>
   );

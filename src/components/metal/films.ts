@@ -38,5 +38,7 @@ export const storyFilms: Film[] = [
   { dark: new URL("./stills/story-2.film", import.meta.url).href, light: new URL("./stills/story-2.film", import.meta.url).href },
   { dark: new URL("./stills/story-3.film", import.meta.url).href, light: new URL("./stills/story-3.film", import.meta.url).href },
   { dark: new URL("./stills/story-4.film", import.meta.url).href, light: new URL("./stills/story-4.film", import.meta.url).href },
+  { dark: new URL("./stills/story-5.film", import.meta.url).href, light: new URL("./stills/story-5.film", import.meta.url).href },
+  { dark: new URL("./stills/story-6.film", import.meta.url).href, light: new URL("./stills/story-6.film", import.meta.url).href },
 ];
 export const heroFilm: Film = { dark: new URL("./stills/hero-dark.film", import.meta.url).href, light: new URL("./stills/hero-light.film", import.meta.url).href };

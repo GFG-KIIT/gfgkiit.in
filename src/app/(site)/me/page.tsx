@@ -23,7 +23,7 @@ import { deleteAccount, saveProfile } from "./actions";
 
 export const metadata: Metadata = { title: "My pass", robots: { index: false } };
 
-type Rsvp = { code: string; status: "going" | "waitlist"; here: boolean; title: string; slug: string; startsAt: Date; endsAt: Date; precision: "start" | "day" | "month" | null; venue: string | null; over: boolean; today: boolean; off: boolean };
+type Rsvp = { code: string; status: "going" | "waitlist"; here: boolean; title: string; slug: string; startsAt: Date; endsAt: Date; precision: "start" | "day" | "month" | "year" | null; venue: string | null; over: boolean; today: boolean; off: boolean };
 type Certificate = { code: string; title: string; kind: string; detail: string | null };
 type Application = { id: string; title: string; slug: string; domain: string; stage: "applied" | "interview" | "withdrawn"; result: string; slotAt: Date | null; place: string | null };
 type Task = { id: string; title: string; dueOn: string | null; late: boolean };
@@ -155,7 +155,7 @@ function Ticket({ r, name }: { r: Rsvp; name: string }) {
             : r.here ? "You’re checked in."
             : `One seat, for ${name}. Show the code at the door.`}
         </p>
-        {!r.off && <ButtonLink href={pass} look="clear">{r.status === "waitlist" ? "Open or give up your spot" : "Open the pass"}</ButtonLink>}
+        {!r.off && <ButtonLink href={pass} look="clear">{r.status === "waitlist" ? "See your spot" : "Open the pass"}</ButtonLink>}
       </div>
       <div className={s.stub}>
         {r.status === "going" && !r.off ? <Qr text={siteUrl() + pass} label={`QR code for your pass to ${r.title}`} /> : <p>{r.off ? "Cancelled" : "Waitlist"}</p>}

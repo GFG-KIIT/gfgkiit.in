@@ -11,6 +11,7 @@ const year = new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: "Asia
 /** What's printed on the ticket: "14 Mar" over "Sat, 6 pm", or as much of that as we know. */
 function printed(e: ChapterEvent): [string, string] {
   const start = new Date(e.startsAt);
+  if (e.precision === "year") return [year.format(start), ""];
   if (e.precision === "month") return [month.format(start), year.format(start)];
   const [weekday, date] = formatDay(e.startsAt).split(", ");
   const last = formatDay(e.endsAt).split(", ")[1];

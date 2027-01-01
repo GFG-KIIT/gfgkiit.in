@@ -3,23 +3,23 @@
 import { useSend } from "@/components/contact/useSend";
 import { Button } from "@/components/site/ui";
 import { type ActionState, failed, idleAction } from "@/lib/action";
-import { cancelPass, checkInPass } from "./actions";
+import { leaveLine, checkInPass } from "./actions";
 import s from "./pass.module.css";
 
 const lost = (): ActionState => failed("That didn't reach us. Check your connection and press it again.");
 
 /* The code travels in a field and not with .bind(): without JavaScript, a form whose action had bound arguments never got an answer here (Next 16.5.3). */
 
-/** A details element, so the "are you sure" step works without JavaScript too. */
-export function CancelPlace({ code, waiting }: { code: string; waiting?: boolean }) {
-  const { state, pending, form } = useSend(cancelPass, idleAction, lost);
+/** For someone on the waitlist. A seat can't be given back: whoever books, comes. A details element, so the "are you sure" step works without JavaScript too. */
+export function LeaveLine({ code }: { code: string }) {
+  const { state, pending, form } = useSend(leaveLine, idleAction, lost);
   return (
     <details className={s.cancel}>
-      <summary>{waiting ? "Leave the waitlist" : "I can't come"}</summary>
+      <summary>Leave the waitlist</summary>
       <form {...form}>
         <input type="hidden" name="code" value={code} />
-        <p>{waiting ? "You'd lose your spot in the line. Joining again puts you at the end." : "Your seat goes to the next person waiting, and you may not get it back."}</p>
-        <Button type="submit" look="clear" aria-disabled={pending}>{pending ? "One second…" : waiting ? "Yes, leave the waitlist" : "Yes, give up my seat"}</Button>
+        <p>You&apos;d lose your spot in the line. Joining again puts you at the end.</p>
+        <Button type="submit" look="clear" aria-disabled={pending}>{pending ? "One second…" : "Yes, leave the waitlist"}</Button>
         <p role="alert" className={s.bad}>{state.status === "error" && state.message}</p>
       </form>
     </details>

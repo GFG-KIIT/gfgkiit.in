@@ -37,8 +37,9 @@ async function seed() {
   const { companies } = await content("src/content/alumni.ts");
   const { goals, product } = await content("src/content/story.ts");
   await sql.begin(async (tx) => {
+    // One that is still ahead waits, hidden, for the president's switch.
     for (const e of events) {
-      const [row] = await tx`insert into events ${tx({ slug: e.slug, title: e.title, kind: e.kind, domain: e.domain ?? null, starts_at: e.startsAt, ends_at: e.endsAt, precision: e.precision ?? null, venue: e.venue ?? null, summary: e.summary, details: e.details ?? [], bring: e.bring ?? [], schedule: tx.json(e.schedule ?? []), seats: e.seats ?? null, link_label: e.link?.label ?? null, link_href: e.link?.href ?? null, state: "published" })} on conflict (slug) do nothing returning id`;
+      const [row] = await tx`insert into events ${tx({ slug: e.slug, title: e.title, kind: e.kind, domain: e.domain ?? null, starts_at: e.startsAt, ends_at: e.endsAt, precision: e.precision ?? null, venue: e.venue ?? null, summary: e.summary, details: e.details ?? [], bring: e.bring ?? [], schedule: tx.json(e.schedule ?? []), seats: e.seats ?? null, link_label: e.link?.label ?? null, link_href: e.link?.href ?? null, state: Date.parse(e.startsAt) > Date.now() ? "draft" : "published" })} on conflict (slug) do nothing returning id`;
       if (row && photos[e.slug]?.length) await album(tx, { slug: e.slug, title: e.title, event_id: row.id }, photos[e.slug]);
     }
     for (const [i, a] of extraAlbums.entries()) await album(tx, { slug: a.slug, title: a.title, date_label: a.date ?? null, place: a.place ?? null, text: a.text, sort: i }, a.photos);

@@ -26,7 +26,7 @@ export default async function EditEventPage({ params }: PageProps<"/dashboard/ev
   const holding = counts.going + counts.waiting;
   return (
     <>
-      <PageHead back={{ href: home, label: "the event" }} title={`Edit ${event.title}`} line={event.state === "draft" ? "Still a draft, so only the team sees it." : "It's published, so changes show on the site as soon as you save."} />
+      <PageHead back={{ href: home, label: "the event" }} title={`Edit ${event.title}`} line={event.state === "draft" ? "It isn't live yet, so only the team sees it." : "It's live, so changes show on the site as soon as you save."} />
       {holding > 0 && !event.over && <Note>{holding} {holding === 1 ? "person has" : "people have"} booked. {wired.mailsPeople() ? "If you change when it starts or where it is, they get a mail about it. Other changes aren't mailed." : "The site doesn't mail students, so tell them yourself if the time or place moves. Their addresses are on the event's page."}</Note>}
       <Panel>
         <EventForm action={updateEvent} id={id} seen={event.seen} state={event.state} going={counts.going} back={home} {...formValues(event, sheet)} {...formFor(me)} />

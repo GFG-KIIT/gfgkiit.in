@@ -8,10 +8,10 @@ export const absolute = (path: string) => `${siteUrl()}${path === "/" ? "" : pat
 
 /**
  * The event as Google wants it. Says only what we know: no price, no end time when nobody gave us one,
- * and null when all we have is a month, because a made-up day is worse than nothing.
+ * and null when all we have is a month or a year, because a made-up day is worse than nothing.
  */
 export function eventJsonLd(event: ChapterEvent) {
-  if (event.precision === "month") return null;
+  if (event.precision === "month" || event.precision === "year") return null;
   const when = (iso: string) => (event.precision === "day" ? iso.slice(0, 10) : iso);
   const url = absolute(`/events/${event.slug}`);
   return {

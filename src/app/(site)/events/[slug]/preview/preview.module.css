@@ -1,0 +1,23 @@
+/* Always in sight, so nobody takes the preview for the live page. */
+.bar {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 10px 18px;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  color: #10160f;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+}
+.bar a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

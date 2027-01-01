@@ -6,7 +6,7 @@ import type { ChapterEvent, DomainSlug, EventKind, EventStop } from "@/content/t
 import { asSystem, type Tx } from "@/lib/db";
 import { flushMail } from "@/lib/mail";
 import { wired } from "@/lib/env";
-import { asMe, getUserId } from "@/lib/session";
+import { asMe, getUserId, type Me } from "@/lib/session";
 import { syncSheet } from "@/lib/sheets";
 
 export type EventState = "draft" | "published" | "cancelled";
@@ -23,6 +23,9 @@ export type EventRow = {
   /** Changes whenever something in the edit form changes. */
   seen: string;
 };
+
+/** Who turns an event's live switch: the president for the whole chapter's, and for a domain's own whoever runs it. The database has the same rule (app.guard_events). */
+export const mayTurn = (me: Pick<Me, "access">, e: Pick<EventRow, "domain" | "state">) => e.state !== "cancelled" && (e.domain !== null || me.access === "president");
 
 export const isId = (value: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 /** Text from a search box, safe inside `ilike`. */
@@ -76,4 +79,9 @@ export const asTicket = (e: EventRow): ChapterEvent => ({
   slug: e.slug, title: e.title, kind: e.kind, domain: e.domain ?? undefined,
   startsAt: indian(e.startsAt), endsAt: indian(e.endsAt), precision: e.precision ?? undefined,
   venue: e.venue ?? undefined, summary: e.summary, seats: e.seats ?? undefined, cancelled: e.state === "cancelled" || undefined,
+});
+/** And everything its page shows. */
+export const asEvent = (e: EventRow): ChapterEvent => ({
+  ...asTicket(e), details: e.details, bring: e.bring, ...(e.schedule.length && { schedule: e.schedule }), ...(e.linkLabel && e.linkHref && { link: { label: e.linkLabel, href: e.linkHref } }),
+  rsvpClosesAt: e.rsvpClosesAt ? indian(e.rsvpClosesAt) : undefined,
 });

@@ -45,6 +45,23 @@ export const figures: Record<string, Drop[]> = {
     const a = (k / 29) * TAU;
     return [126 + link * 174 + Math.cos(a) * 95, 416 - link * 116 + Math.sin(a) * 95, 19];
   }),
+  // a padlock, and the green one is its keyhole
+  "2025": drops((i) => {
+    if (i === 0) return [300, 392, 34];
+    if (i < 32) {
+      // up one side, over the top, down the other
+      const u = ((i - 1) / 30) * 2 - 1, side = Math.max(0, Math.abs(u) - 0.7) / 0.3, a = Math.PI * (1.5 + (Math.max(-0.7, Math.min(0.7, u)) / 0.7) * 0.5);
+      return [300 + Math.cos(a) * 100, 190 + Math.sin(a) * 100 + side * 70, 20];
+    }
+    const a = ((i - 32) / (COUNT - 32)) * TAU, box = (Math.abs(Math.cos(a)) ** 5 + Math.abs(Math.sin(a)) ** 5) ** (-1 / 5);
+    return [300 + Math.cos(a) * box * 168, 398 + Math.sin(a) * box * 130, 25];
+  }),
+  // it passed
+  "2026": drops((i) => {
+    if (i === 0) return [500, 142, 42];
+    const u = (i - 1) / (COUNT - 2);
+    return u < 0.34 ? [104 + (u / 0.34) * 132, 324 + (u / 0.34) * 136, 36] : [236 + ((u - 0.34) / 0.66) * 226, 460 - ((u - 0.34) / 0.66) * 272, 36];
+  }),
   // one thing everybody uses
   Now: drops((i) => {
     if (i === 0) return [448, 210, 48];

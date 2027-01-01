@@ -252,6 +252,19 @@ export function InlineAction({ action, fields, about, sending = "Saving", look =
     </form>
   );
 }
+/** On or off, at once, with no questions asked. The label says what the thing is, and the word beside the switch says how it is now. */
+export function Switch({ action, fields, about, on, label, words: [yes, no] }: Pick<Press, "action" | "fields" | "about"> & { on: boolean; label: string; words: readonly [on: string, off: string] }) {
+  const { pending, form, replay, onSubmit } = useSend(action, tell);
+  useFocusRescue();
+  return (
+    <form ref={form} action={replay} onSubmit={onSubmit} className={styles.inline}>
+      <Hidden fields={fields} />
+      <button type="submit" role="switch" aria-checked={on} aria-label={about ? `${label}: ${about}` : label} className={styles.switch} aria-disabled={pending || undefined}>
+        <i aria-hidden="true" /><span aria-hidden="true">{pending ? "One second" : on ? yes : no}</span>
+      </button>
+    </form>
+  );
+}
 const tell = (result: ActionState) => {
   if (result.message) say(result.message, result.status === "error" ? "bad" : "good");
 };

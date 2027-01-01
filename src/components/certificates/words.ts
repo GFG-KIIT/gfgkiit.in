@@ -19,7 +19,7 @@ export type Certificate = {
   detail: string | null;
   issuedAt: string;
   revoked: boolean;
-  event: { title: string; slug: string; startsAt: string; endsAt: string; precision: "start" | "day" | "month" | null; venue: string | null };
+  event: { title: string; slug: string; startsAt: string; endsAt: string; precision: "start" | "day" | "month" | "year" | null; venue: string | null };
 };
 
 /** "First place at" for winners, whose prize is the point. Everyone else gets the verb, and the detail on a line of its own. */
